@@ -299,80 +299,56 @@ export const VISUAL_GUIDES: Record<string, VisualGuide> = {
 export function getVisualGuideForTask(label: string, description: string): VisualGuide {
   const text = `${label} ${description}`.toLowerCase()
 
-  // 1. Warm-up & Cooldown Multi-Step Protocols
+  // 1. Warm-up & Cooldown / Wide Sit Protocols
   if (text.includes('warm-up') || text.includes('warmup') || text.includes('jump rope')) {
     return VISUAL_GUIDES.warmup_protocol
   }
-  if (text.includes('cooldown') || text.includes('cool-down') || text.includes('static stretch')) {
+  if (
+    text.includes('wide sit') ||
+    text.includes('butterfly') ||
+    text.includes('frog') ||
+    text.includes('straddle') ||
+    text.includes('gentle stretch') ||
+    text.includes('slow breathing')
+  ) {
     return VISUAL_GUIDES.cooldown_protocol
   }
 
-  // 2. Conditioning Circuit
-  if (text.includes('conditioning circuit') || text.includes('circuit')) {
+  // 2. Strength & Push-ups
+  if (
+    text.includes('push-up') ||
+    text.includes('squat') ||
+    text.includes('row') ||
+    text.includes('plank') ||
+    text.includes('deadlift') ||
+    text.includes('glute bridge')
+  ) {
     return VISUAL_GUIDES.conditioning_circuit
   }
 
-  // 3. Shadow Flow & Transitions (Multi-Step)
-  if (text.includes('shadow flow') || text.includes('stance → jab → sprawl')) {
-    return VISUAL_GUIDES.shadow_flow_sprawl
-  }
-
-  // 4. Stand-up Stance & Footwork (Specific individual guides!)
-  if (text.includes('footwork') || text.includes('step-drag') || text.includes('step drag')) {
-    return VISUAL_GUIDES.footwork_step_drag
-  }
-  if (text.includes('stance, guard') || text.includes('guard position') || text.includes('orthodox/southpaw')) {
-    return VISUAL_GUIDES.stance_guard
-  }
-
-  // 5. Pad Drills
-  if (text.includes('pad drill') && text.includes('jab')) {
-    return VISUAL_GUIDES.pad_drill_jab
-  }
-
-  // 6. Wrestling Stance & Shots
-  if (text.includes('athletic/wrestling stance') || (text.includes('wrestling stance') && !text.includes('shot'))) {
-    return VISUAL_GUIDES.wrestling_stance
-  }
-  if (text.includes('penetration step') || text.includes('shooting motion') || text.includes('single-leg') || text.includes('double-leg') || text.includes('takedown')) {
-    return VISUAL_GUIDES.penetration_step
-  }
-
-  // 7. Breakfalls
-  if (text.includes('breakfall') || text.includes('ukemi') || text.includes('falling backward')) {
-    return VISUAL_GUIDES.breakfalls_ukemi
-  }
-
-  // 8. Sprawl
-  if (text.includes('sprawl')) {
-    return VISUAL_GUIDES.sprawl_defense
-  }
-
-  // 9. BJJ Mount
-  if (text.includes('mount position') || text.includes('mount escape') || text.includes('bridge and roll') || text.includes('upa')) {
-    return VISUAL_GUIDES.bjj_mount
-  }
-
-  // 10. BJJ Guard & Ground
-  if (text.includes('guard') || text.includes('hip escape') || text.includes('shrimp') || text.includes('side control') || text.includes('armbar')) {
-    return VISUAL_GUIDES.bjj_guard
-  }
-
-  // 11. Kicks & Muay Thai
-  if (text.includes('kick') || text.includes('roundhouse') || text.includes('teep') || text.includes('check')) {
+  // 3. Kicks, Knees, Elbows & Muay Thai Combos
+  if (
+    text.includes('kick') ||
+    text.includes('roundhouse') ||
+    text.includes('teep') ||
+    text.includes('check') ||
+    text.includes('knee') ||
+    text.includes('elbow') ||
+    text.includes('switch')
+  ) {
     return VISUAL_GUIDES.kickboxing_combo
   }
 
-  // 12. Pad drills general
-  if (text.includes('pad drill')) {
-    return VISUAL_GUIDES.pad_drill_jab
+  // 4. Stand-up Stance, Footwork, Defence & Punches
+  if (text.includes('footwork') || text.includes('angle step') || text.includes('step off')) {
+    return VISUAL_GUIDES.footwork_step_drag
   }
-
-  // 13. The Jab
-  if (text.includes('jab')) {
+  if (text.includes('hook') || text.includes('uppercut') || text.includes('jab') || text.includes('combo') || text.includes('chain')) {
     return VISUAL_GUIDES.boxing_jab
   }
+  if (text.includes('guard') || text.includes('parry') || text.includes('slip') || text.includes('pull')) {
+    return VISUAL_GUIDES.stance_guard
+  }
 
-  // Default to Stance & Guard
   return VISUAL_GUIDES.stance_guard
 }

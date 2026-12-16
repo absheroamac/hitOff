@@ -11,11 +11,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'HitOff — MMA Foundations',
+        name: 'HitOff — Muay Thai & Strength',
         short_name: 'HitOff',
-        description: 'Two-player MMA foundations training tracker and round timer',
-        theme_color: '#0f0f14',
-        background_color: '#0f0f14',
+        description: '12-Week Home Muay Thai & Strength training tracker and guided timer',
+        theme_color: '#0B0C0B',
+        background_color: '#0B0C0B',
         display: 'standalone',
         start_url: '/',
         icons: [

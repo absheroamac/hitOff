@@ -1,469 +1,957 @@
-import type { Week, DaySession, SessionTask, TimerConfig } from './types'
+import type { DaySession, SessionTask, Week } from './types'
 
-// Task ids below are placeholders — day() overwrites them with stable, position-based ids
-// (t0, t1, ...) once a day's task list is assembled. That way editing one day's tasks later
-// can only ever affect that day's own ids, never shift ids in other days/weeks and silently
-// orphan completions already saved in Supabase.
 const PLACEHOLDER_ID = '_'
 
-const warmup = (): SessionTask => ({
-  id: PLACEHOLDER_ID,
-  label: 'Warm-up',
-  description: 'Jump rope or jog in place (3 min) → arm/hip circles, leg swings, neck rolls → 2 min loose shadowboxing.',
-  solo: {
-    workSec: 8 * 60,
-    restSec: 0,
-    rounds: 1,
-    label: 'Warm-up',
-    segments: [
-      { label: 'Jump rope or jog in place', sec: 3 * 60 },
-      { label: 'Arm & hip circles, leg swings, neck rolls', sec: 3 * 60 },
-      { label: 'Loose shadowboxing', sec: 2 * 60 },
-    ],
-  },
-})
+export const COMBO_LEGEND = [
+  { num: '1', name: 'Jab' },
+  { num: '2', name: 'Cross' },
+  { num: '3', name: 'Lead hook' },
+  { num: '4', name: 'Rear hook' },
+  { num: '5', name: 'Lead uppercut' },
+  { num: '6', name: 'Rear uppercut' },
+]
 
-const cooldown = (): SessionTask => ({
-  id: PLACEHOLDER_ID,
-  label: 'Cooldown',
-  description: 'Static stretch — hamstrings, hips, shoulders, calves — then 1–2 min of slow breathing.',
-  solo: {
-    workSec: 8 * 60,
-    restSec: 0,
-    rounds: 1,
-    label: 'Cooldown',
-    segments: [
-      { label: 'Stretch — hamstrings', sec: 2 * 60 },
-      { label: 'Stretch — hips', sec: 2 * 60 },
-      { label: 'Stretch — shoulders', sec: 2 * 60 },
-      { label: 'Stretch — calves', sec: 60 },
-      { label: 'Slow breathing', sec: 60 },
-    ],
-  },
-})
+export const SAFETY_NOTE =
+  'Stop for chest pain, fainting, sharp pain or a headache. Check gym-day headaches with a doctor. Keep floor and clothes clean and cover sore skin (psoriasis).'
 
-const CIRCUIT_EXERCISES = ['Squats', 'Push-ups', 'Mountain climbers', 'Plank hold', 'Jumping jacks', 'Glute bridges']
+export const PROGRESSION_NOTE =
+  'When you reach the top reps on every set, add books to your backpack, slow the lowering, or move to the harder version.'
 
-const conditioningCircuit = (): SessionTask => ({
-  id: PLACEHOLDER_ID,
-  label: 'Conditioning circuit',
-  description: 'Squats, push-ups, mountain climbers, plank hold, jumping jacks, glute bridges — 3 rounds through, 30s on / 15s off. Do it side by side.',
-  solo: {
-    workSec: 30,
-    restSec: 15,
-    rounds: CIRCUIT_EXERCISES.length * 3,
-    label: 'Circuit',
-    roundLabels: CIRCUIT_EXERCISES,
-  },
-})
+// --- Shared Session Blocks ---
 
-interface TechniqueOpts {
-  soloDesc?: string
-  teamDesc?: string
-  solo?: Partial<TimerConfig>
-  team?: Partial<TimerConfig>
-  noSolo?: boolean
-  noTeam?: boolean
-}
-
-function technique(label: string, description: string, opts: TechniqueOpts = {}): SessionTask {
-  const solo: TimerConfig = {
-    workSec: 45,
-    restSec: 15,
-    rounds: 3,
-    label: opts.soloDesc ?? 'Solo reps — shadow the movement, focus on form',
-    ...opts.solo,
-  }
-  const team: TimerConfig = {
-    workSec: 60,
-    restSec: 20,
-    rounds: 2,
-    label: opts.teamDesc ?? 'Partner drill — you each get equal turns performing and checking form',
-    turnBased: true,
-    roles: ['performing the movement', "checking your partner's form"],
-    ...opts.team,
-  }
+const warmup = (minutes: 5 | 6 = 6): SessionTask => {
+  const is5 = minutes === 5
+  const seg1 = is5 ? 90 : 120
+  const seg2 = is5 ? 90 : 120
+  const seg3 = is5 ? 120 : 120
   return {
     id: PLACEHOLDER_ID,
-    label,
-    description,
-    solo: opts.noSolo ? undefined : solo,
-    team: opts.noTeam ? undefined : team,
-  }
-}
-
-function padDrill(label: string, description: string, calls: string, opts: TechniqueOpts = {}): SessionTask {
-  return {
-    id: PLACEHOLDER_ID,
-    label,
-    description,
+    label: `Warm-up (${minutes}:00)`,
+    checklistGroup: 'main',
+    description: is5
+      ? 'Jump rope or jog (1:30) → arm/hip circles, leg swings (1:30) → shadow basics: stance, guard, footwork, jab, cross, teep (2:00).'
+      : 'Jump rope or jog (2:00) → arm/hip circles, leg swings (2:00) → shadow basics: stance, guard, footwork, jab, cross, teep (2:00).',
     solo: {
-      workSec: 2 * 60,
-      restSec: 60,
-      rounds: 3,
-      label: `Shadow version, solo — throw ${calls} at the air, ${opts.solo?.rounds ?? 3} x 2min rounds`,
-      ...opts.solo,
+      workSec: minutes * 60,
+      restSec: 0,
+      rounds: 1,
+      label: `Warm-up — ${minutes} min`,
+      segments: [
+        { label: 'Jump rope or jog in place', sec: seg1 },
+        { label: 'Arm & hip circles, leg swings', sec: seg2 },
+        { label: 'Shadow basics: stance, guard, footwork, 1, 2, teep', sec: seg3 },
+      ],
+    },
+  }
+}
+
+const wideSit = (minutes: 8 | 10 | 12 = 10): SessionTask => {
+  if (minutes === 12) {
+    return {
+      id: PLACEHOLDER_ID,
+      label: 'Long wide sit (12:00)',
+      checklistGroup: 'widesit',
+      description: 'Same wide-sit moves with longer, gentler holds: butterfly, frog stretch, seated straddle hinge on folded towel, leg lifts, upright straddle, slow breathing.',
+      solo: {
+        workSec: 12 * 60,
+        restSec: 0,
+        rounds: 1,
+        label: 'Long wide sit — 12 min',
+        segments: [
+          { label: 'Butterfly (gentle hold, set 1)', sec: 60 },
+          { label: 'Butterfly (gentle hold, set 2)', sec: 60 },
+          { label: 'Frog stretch (set 1)', sec: 60 },
+          { label: 'Frog stretch (set 2)', sec: 60 },
+          { label: 'Seated straddle forward hinge on towel (set 1)', sec: 60 },
+          { label: 'Seated straddle forward hinge on towel (set 2)', sec: 60 },
+          { label: 'Seated straddle forward hinge on towel (set 3)', sec: 60 },
+          { label: 'Straddle leg lifts (2 × 8 each side)', sec: 120 },
+          { label: 'Upright straddle hold (2 × 45s)', sec: 90 },
+          { label: 'Slow breathing & release', sec: 90 },
+        ],
+      },
+    }
+  }
+
+  if (minutes === 8) {
+    return {
+      id: PLACEHOLDER_ID,
+      label: 'Wide sit (8:00)',
+      checklistGroup: 'widesit',
+      description: 'Butterfly, frog stretch, seated straddle forward hinge (folded towel), straddle leg lifts, upright straddle hold, slow breathing.',
+      solo: {
+        workSec: 8 * 60,
+        restSec: 0,
+        rounds: 1,
+        label: 'Wide sit — 8 min',
+        segments: [
+          { label: 'Butterfly (2 × 35s)', sec: 70 },
+          { label: 'Frog stretch (2 × 35s)', sec: 70 },
+          { label: 'Seated straddle forward hinge on towel (2 × 45s)', sec: 90 },
+          { label: 'Straddle leg lifts (2 × 8 each side)', sec: 100 },
+          { label: 'Upright straddle hold (2 × 25s)', sec: 50 },
+          { label: 'Slow breathing & changeovers', sec: 100 },
+        ],
+      },
+    }
+  }
+
+  return {
+    id: PLACEHOLDER_ID,
+    label: 'Wide sit (10:00)',
+    checklistGroup: 'widesit',
+    description:
+      'Butterfly (2×45s) → Frog stretch (2×45s) → Seated straddle forward hinge on folded towel (3×45s) → Straddle leg lifts (2×8 each side) → Upright straddle hold (2×30s) → Slow breathing.',
+    solo: {
+      workSec: 10 * 60,
+      restSec: 0,
+      rounds: 1,
+      label: 'Wide sit — 10 min',
+      segments: [
+        { label: 'Butterfly — set 1', sec: 45 },
+        { label: 'Butterfly — set 2', sec: 45 },
+        { label: 'Frog stretch — set 1', sec: 45 },
+        { label: 'Frog stretch — set 2', sec: 45 },
+        { label: 'Seated straddle forward hinge (towel) — set 1', sec: 45 },
+        { label: 'Seated straddle forward hinge (towel) — set 2', sec: 45 },
+        { label: 'Seated straddle forward hinge (towel) — set 3', sec: 45 },
+        { label: 'Straddle leg lifts — 2 × 8 each side', sec: 105 },
+        { label: 'Upright straddle hold — set 1', sec: 30 },
+        { label: 'Upright straddle hold — set 2', sec: 30 },
+        { label: 'Slow breathing & changeovers', sec: 120 },
+      ],
+    },
+  }
+}
+
+const pushupsTask = (sets: number, isTest = false, isRamadan = false): SessionTask => {
+  if (isTest) {
+    return {
+      id: PLACEHOLDER_ID,
+      label: 'Push-up max test',
+      checklistGroup: 'pushups',
+      description:
+        'Clean max reps in one set (replaces today\'s push-up sets). Log your result — your daily sets will use 50% of this max.',
+      solo: {
+        workSec: 120,
+        restSec: 0,
+        rounds: 1,
+        label: 'Clean max test — stop when form breaks',
+      },
+    }
+  }
+  if (isRamadan) {
+    return {
+      id: PLACEHOLDER_ID,
+      label: 'Push-ups (1:00)',
+      checklistGroup: 'pushups',
+      description: '1 set at 50% of your latest max (hands on a table if max is under 6).',
+      solo: { workSec: 60, restSec: 0, rounds: 1, label: '1 easy-moderate set at 50% max' },
+    }
+  }
+  return {
+    id: PLACEHOLDER_ID,
+    label: `Push-ups (${sets} sets)`,
+    checklistGroup: 'pushups',
+    description: `${sets} sets at 50% of your latest max, 45s rest. If your max is under 6, do them with hands on a table.`,
+    solo: {
+      workSec: 25,
+      restSec: 45,
+      rounds: sets,
+      label: `${sets} sets at 50% max · 45s rest`,
+    },
+  }
+}
+
+function muayThaiDay(
+  dayNumber: number,
+  dayName: string,
+  title: string,
+  drill1: string,
+  drill2: string,
+  opts: { isDeload?: boolean; isPushupTest?: boolean } = {},
+): DaySession {
+  const roundsCount = opts.isDeload ? 4 : 5
+  const pushupSets = opts.isDeload ? 3 : 4
+
+  const drillCfg = (label: string): Pick<SessionTask, 'solo' | 'team'> => ({
+    solo: {
+      workSec: 5 * 60,
+      restSec: 0,
+      rounds: 1,
+      label: `${label} — slow then normal speed (shadow or bag)`,
     },
     team: {
-      workSec: 2 * 60,
-      restSec: 60,
-      rounds: 3,
-      label: `Pads — holder calls ${calls}. You each get ${opts.team?.rounds ?? 3} rounds striking.`,
-      turnBased: true,
-      roles: ['striking the pads', 'holding pads & calling the combo'],
-      ...opts.team,
+      workSec: 60,
+      restSec: 0,
+      rounds: 5,
+      label: `${label} — swap caller/striker every minute (no contact without pads)`,
+      roles: ['striking', 'calling'],
+      swapEverySec: 60,
     },
+  })
+
+  const rawTasks: SessionTask[] = [
+    warmup(6),
+    {
+      id: PLACEHOLDER_ID,
+      label: `Drill 1: ${drill1.split(':')[0]}`,
+      checklistGroup: 'main',
+      description: `${drill1}. 5:00 — start slow for clean mechanics, then normal speed.`,
+      ...drillCfg('Drill 1'),
+    },
+    {
+      id: PLACEHOLDER_ID,
+      label: `Drill 2 (combo): ${drill2}`,
+      checklistGroup: 'main',
+      description: `Combo: ${drill2}. 5:00 — rhythm, balance, and guard return.`,
+      ...drillCfg('Drill 2'),
+    },
+    {
+      id: PLACEHOLDER_ID,
+      label: `Rounds (${roundsCount} × 2:00)`,
+      checklistGroup: 'main',
+      description: `${roundsCount} × 2:00 work / 1:00 rest using today's two drills and combos (${drill2}).`,
+      solo: {
+        workSec: 2 * 60,
+        restSec: 60,
+        rounds: roundsCount,
+        label: `Shadow or bag — ${roundsCount} × 2:00 / 1:00 rest (keep kicks controlled)`,
+      },
+      team: {
+        workSec: 2 * 60,
+        restSec: 60,
+        rounds: roundsCount,
+        label: `Partner calls & strikes — swap every 1:00 (no contact without proper pads)`,
+        swapEverySec: 60,
+        roles: ['striking', 'calling'],
+      },
+    },
+    pushupsTask(pushupSets, opts.isPushupTest),
+    wideSit(10),
+  ]
+  const tasks: SessionTask[] = rawTasks.map((t, i) => ({ ...t, id: `t${i}` }))
+
+  return {
+    id: dayName.toLowerCase(),
+    dayNumber,
+    dayName,
+    type: 'muay_thai',
+    level: 'Hard',
+    totalMinutes: 45,
+    title,
+    isPushupTest: opts.isPushupTest,
+    tasks,
   }
 }
 
-function liveSparring(label: string, description: string, teamCfg: TimerConfig): SessionTask {
-  return { id: PLACEHOLDER_ID, label, description, team: teamCfg }
+interface StrengthExerciseSpec {
+  name: string
+  target: string
+  isPushup?: boolean
+  oneSided?: boolean
 }
 
-function day(dayNumber: number, type: DaySession['type'], title: string, tasks: SessionTask[], opts: { circuit?: boolean } = {}): DaySession {
-  const body = opts.circuit ? [...tasks, conditioningCircuit()] : tasks
-  const allTasks = [warmup(), ...body, cooldown()].map((t, i) => ({ ...t, id: `t${i}` }))
-  return { id: `day-${dayNumber}`, dayNumber, type, title, tasks: allTasks }
-}
+function strengthDay(
+  dayNumber: number,
+  dayName: 'Tue' | 'Thu',
+  variant: 'A' | 'B',
+  exercises: StrengthExerciseSpec[],
+  opts: { sets?: number; isRamadan?: boolean } = {},
+): DaySession {
+  const sets = opts.sets ?? 3
+  const isRamadan = opts.isRamadan ?? false
+  const warmupMin = isRamadan ? 5 : 6
+  const wideSitMin = isRamadan ? 8 : 10
+  const totalMinutes = isRamadan ? 30 : 45
 
-const restDay: DaySession = {
-  id: 'rest',
-  dayNumber: 3,
-  type: 'rest',
-  title: 'Rest / Mobility',
-  tasks: [
-    {
-      id: 'rest-1',
-      label: 'Rest or light mobility',
-      description: 'A 10 min walk plus full-body static stretch, or take the day fully off. Recovery is part of the program.',
-      solo: { workSec: 10 * 60, restSec: 0, rounds: 1, label: 'Walk + stretch' },
+  const exerciseTasks: SessionTask[] = exercises.map((ex) => ({
+    id: PLACEHOLDER_ID,
+    label: ex.name,
+    checklistGroup: ex.isPushup ? 'pushups' : 'main',
+    description: `${sets} sets × ${ex.target}. Rest 60–90s between sets; stop with ~2 good reps left.${
+      ex.oneSided ? ' One-side move: do both sides, then rest 60s.' : ''
+    }${ex.isPushup ? ' (Counts as today\'s push-ups.)' : ''}`,
+    solo: {
+      workSec: ex.oneSided ? 60 : 45,
+      restSec: ex.oneSided ? 60 : 75,
+      rounds: sets,
+      label: `${sets} sets · ${ex.target}`,
     },
-  ],
+    team: {
+      workSec: ex.oneSided ? 60 : 45,
+      restSec: ex.oneSided ? 60 : 75,
+      rounds: sets,
+      label: `Side by side — ${sets} sets · ${ex.target}`,
+    },
+  }))
+
+  const tasks: SessionTask[] = [warmup(warmupMin), ...exerciseTasks, wideSit(wideSitMin)].map((t, i) => ({
+    ...t,
+    id: `t${i}`,
+  }))
+
+  return {
+    id: dayName.toLowerCase(),
+    dayNumber,
+    dayName,
+    type: variant === 'A' ? 'strength_a' : 'strength_b',
+    level: 'Medium',
+    totalMinutes,
+    title: `Strength ${variant} (${sets} sets)`,
+    strengthExercises: exercises.map((e) => ({ name: e.name, target: e.target, sets })),
+    tasks,
+  }
 }
 
-const optionalDay: DaySession = {
-  id: 'optional',
+const saturdayLight = (): DaySession => ({
+  id: 'sat',
   dayNumber: 6,
-  type: 'optional',
-  title: 'Optional light day',
+  dayName: 'Sat',
+  type: 'light',
+  level: 'Light',
+  totalMinutes: 30,
+  title: 'Light — Walk / Shadow + Long Wide Sit',
   tasks: [
     {
-      id: 'opt-1',
-      label: 'Easy cardio + stretch',
-      description: 'An easy walk or jog, nothing strenuous, followed by a full stretch. Skip this if you\'re feeling beat up.',
-      solo: { workSec: 15 * 60, restSec: 0, rounds: 1, label: 'Easy cardio' },
+      id: 't0',
+      label: 'Easy walk or slow shadowboxing (15:00)',
+      checklistGroup: 'main',
+      description: 'Keep it conversational and relaxed — groove stance, footwork, and breathing.',
+      solo: { workSec: 15 * 60, restSec: 0, rounds: 1, label: '15 min easy pace' },
+    },
+    {
+      id: 't1',
+      label: 'Push-ups (2 easy sets)',
+      checklistGroup: 'pushups',
+      description: '2 easy sets (~3:00 total). Leave plenty of reps in the tank.',
+      solo: { workSec: 30, restSec: 60, rounds: 2, label: '2 easy sets · 60s rest' },
+    },
+    { ...wideSit(12), id: 't2' },
+  ],
+})
+
+const sundayVeryLight = (isWeek12 = false): DaySession => ({
+  id: 'sun',
+  dayNumber: 7,
+  dayName: 'Sun',
+  type: 'very_light',
+  level: 'Very light',
+  totalMinutes: 10,
+  title: isWeek12 ? 'Very Light + Final Program Check' : 'Very Light + Weekly Check',
+  isPushupTest: isWeek12,
+  isWeeklyCheck: true,
+  tasks: [
+    isWeek12
+      ? { ...pushupsTask(1, true), id: 't0' }
+      : {
+          id: 't0',
+          label: 'Push-ups (1 easy set)',
+          checklistGroup: 'pushups',
+          description: '1 easy set (1:00) just to stay crisp.',
+          solo: { workSec: 60, restSec: 0, rounds: 1, label: '1 easy set' },
+        },
+    {
+      id: 't1',
+      label: 'Butterfly (2:00)',
+      checklistGroup: 'widesit',
+      description: 'Gentle butterfly stretch — 2 minutes, relaxed breathing.',
+      solo: { workSec: 120, restSec: 0, rounds: 1, label: '2 min butterfly' },
+    },
+    {
+      id: 't2',
+      label: 'Gentle stretch (4:00)',
+      checklistGroup: 'main',
+      description: 'Easy full-body stretch — hips, hamstrings, shoulders.',
+      solo: { workSec: 240, restSec: 0, rounds: 1, label: '4 min gentle stretch' },
+    },
+    {
+      id: 't3',
+      label: 'Slow breathing (3:00)',
+      checklistGroup: 'main',
+      description: '3 minutes of slow nasal breathing. Then log your weekly body weight & heel distance in wide sit.',
+      solo: { workSec: 180, restSec: 0, rounds: 1, label: '3 min slow breathing' },
+    },
+  ],
+})
+
+// --- Strength Exercise Blocks by Phase ---
+
+const STRENGTH_A_P1: StrengthExerciseSpec[] = [
+  { name: 'Push-ups (knees or hands on table if needed)', target: '8–15 reps', isPushup: true },
+  { name: 'Backpack squats', target: '10–20 reps' },
+  { name: 'Backpack rows', target: '10–15 reps' },
+  { name: 'Plank', target: '20–45 s' },
+]
+
+const STRENGTH_B_P1: StrengthExerciseSpec[] = [
+  { name: 'Pike push-ups', target: '5–12 reps', isPushup: true },
+  { name: 'Split squats', target: '8–12 each leg', oneSided: true },
+  { name: 'Backpack Romanian deadlift', target: '10–15 reps' },
+  { name: 'Glute bridges', target: '12–20 reps' },
+]
+
+const STRENGTH_A_P2: StrengthExerciseSpec[] = [
+  { name: 'Push-ups (3 s lowering)', target: '8–15 reps', isPushup: true },
+  { name: 'Heavier backpack squats (3 s lowering)', target: '10–20 reps' },
+  { name: 'Heavier backpack rows (1 s pause)', target: '10–15 reps' },
+  { name: 'Plank with shoulder taps', target: '20–45 s' },
+]
+
+const STRENGTH_B_P2: StrengthExerciseSpec[] = [
+  { name: 'Pike push-ups (3 s lowering)', target: '5–12 reps', isPushup: true },
+  { name: 'Split squats with backpack', target: '8–12 each leg', oneSided: true },
+  { name: 'Heavier Romanian deadlift', target: '10–15 reps' },
+  { name: 'Single-leg glute bridges', target: '8–15 each leg', oneSided: true },
+]
+
+const STRENGTH_A_P3: StrengthExerciseSpec[] = [
+  { name: 'Feet-raised push-ups on a sturdy step', target: '6–15 reps', isPushup: true },
+  { name: 'Backpack squats (2 s pause at bottom)', target: '10–20 reps' },
+  { name: 'One-arm backpack rows', target: '8–15 each side', oneSided: true },
+  { name: 'Side plank', target: '20–40 s each side', oneSided: true },
+]
+
+const STRENGTH_B_P3: StrengthExerciseSpec[] = [
+  { name: 'Feet-raised pike push-ups', target: '4–10 reps', isPushup: true },
+  { name: 'Bulgarian split squats (rear foot on chair)', target: '6–12 each leg', oneSided: true },
+  { name: 'Single-leg Romanian deadlift with backpack', target: '8–12 each leg', oneSided: true },
+  { name: 'Single-leg glute bridges', target: '10–15 each leg', oneSided: true },
+]
+
+// --- Ramadan Block Helper ---
+
+function ramadanMuayThaiDay(dayNumber: number, dayName: 'Mon' | 'Wed' | 'Fri', focus: string): DaySession {
+  const rawTasks: SessionTask[] = [
+    warmup(5),
+    {
+      id: PLACEHOLDER_ID,
+      label: `Weeks 5–7 drills: ${focus} (8:00)`,
+      checklistGroup: 'main',
+      description: `Review ${focus} drills from weeks 5–7 at a controlled pace. Train after iftar once food has settled.`,
+      solo: { workSec: 8 * 60, restSec: 0, rounds: 1, label: '8 min controlled drills' },
+      team: {
+        workSec: 60,
+        restSec: 0,
+        rounds: 8,
+        label: 'Swap caller/striker every minute',
+        swapEverySec: 60,
+        roles: ['striking', 'calling'],
+      },
+    },
+    {
+      id: PLACEHOLDER_ID,
+      label: 'Rounds (3 × 2:00)',
+      checklistGroup: 'main',
+      description: '3 rounds × 2:00 work / 1:00 rest (8:00 total). Stop if dizzy, faint, or a headache starts.',
+      solo: { workSec: 2 * 60, restSec: 60, rounds: 3, label: '3 × 2:00 / 1:00 rest' },
+      team: {
+        workSec: 2 * 60,
+        restSec: 60,
+        rounds: 3,
+        label: 'Swap caller/striker every 1:00',
+        swapEverySec: 60,
+        roles: ['striking', 'calling'],
+      },
+    },
+    pushupsTask(1, false, true),
+    wideSit(8),
+  ]
+  const tasks: SessionTask[] = rawTasks.map((t, i) => ({ ...t, id: `t${i}` }))
+
+  return {
+    id: dayName.toLowerCase(),
+    dayNumber,
+    dayName,
+    type: 'muay_thai',
+    level: 'Medium',
+    totalMinutes: 30,
+    title: `Ramadan Muay Thai: ${focus}`,
+    tasks,
+  }
+}
+
+const ramadanSaturday = (): DaySession => ({
+  id: 'sat',
+  dayNumber: 6,
+  dayName: 'Sat',
+  type: 'light',
+  level: 'Light',
+  totalMinutes: 15,
+  title: 'Ramadan Light — Wide Sit & Easy Push-ups',
+  tasks: [
+    {
+      id: 't0',
+      label: 'Easy push-ups (2 min)',
+      checklistGroup: 'pushups',
+      description: '1–2 very easy sets.',
+      solo: { workSec: 120, restSec: 0, rounds: 1, label: 'Easy push-ups' },
+    },
+    {
+      id: 't1',
+      label: 'Wide sit (13:00)',
+      checklistGroup: 'widesit',
+      description: 'Gentle wide sit flow — butterfly, frog, seated straddle, slow breathing.',
+      solo: { workSec: 13 * 60, restSec: 0, rounds: 1, label: '13 min gentle wide sit' },
+    },
+  ],
+})
+
+function ramadanWeek(ramadanNum: number): Week {
+  return {
+    weekNumber: 100 + ramadanNum,
+    label: `Ramadan ${ramadanNum}`,
+    phase: 'ramadan',
+    phaseTitle: 'Ramadan Block — Maintain & Recover',
+    isRamadan: true,
+    days: [
+      ramadanMuayThaiDay(1, 'Mon', 'Knees & Elbows'),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P2, { sets: 2, isRamadan: true }),
+      ramadanMuayThaiDay(3, 'Wed', 'Kicks & Teep'),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P2, { sets: 2, isRamadan: true }),
+      ramadanMuayThaiDay(5, 'Fri', 'Defence & Counters'),
+      ramadanSaturday(),
+      sundayVeryLight(false),
+    ],
+  }
+}
+
+export const EID_REST_DAY: DaySession = {
+  id: 'eid',
+  dayNumber: 0,
+  dayName: 'Eid',
+  type: 'rest',
+  level: 'Rest',
+  totalMinutes: 0,
+  title: 'Eid Mubarak — Rest Day',
+  tasks: [
+    {
+      id: 't0',
+      label: 'Eid rest & celebration',
+      checklistGroup: 'main',
+      description: 'Rest day for Eid. Enjoy the day and resume 30-min sessions tomorrow.',
     },
   ],
 }
 
-const fullRest: DaySession = {
-  id: 'full-rest',
-  dayNumber: 7,
-  type: 'rest',
-  title: 'Full Rest',
-  tasks: [{ id: 'full-rest-1', label: 'Full rest day', description: 'No training — let your body recover fully before the next week.' }],
+export const VERY_LIGHT_FALLBACK: DaySession = {
+  ...sundayVeryLight(false),
+  id: 'very-light-override',
+  title: 'Switched to Very Light (10:00)',
 }
 
-function week(weekNumber: number, phase: 1 | 2 | 3, phaseTitle: string, days: DaySession[]): Week {
-  return { weekNumber, phase, phaseTitle, days: [...days, optionalDay, fullRest] }
-}
+// --- Full 17-Week (119-Day) Curriculum ---
 
-const P1 = 'Phase 1 — Foundations'
-const P2 = 'Phase 2 — Combinations & Positional Control'
-const P3 = 'Phase 3 — Live Application'
+const P1 = 'Phase 1 — New strikes and defence'
+const P2 = 'Phase 2 — Knees, elbows, counters'
+const P3 = 'Phase 3 — Chains and angles'
 
 export const PROGRAM: Week[] = [
-  week(1, 1, P1, [
-    day(1, 'striking', 'Stance, Guard, Footwork, Jab', [
-      technique('Orthodox/southpaw stance, guard position', 'Feet shoulder-width, lead foot forward, hands up guarding your chin, elbows tucked to protect your ribs. This is home base for everything else.'),
-      technique('Footwork: step-drag', 'Step forward with your lead foot, drag the rear foot to follow — never let your feet cross. Keeps you balanced and ready to strike or defend.'),
-      technique('The jab', 'Straight lead-hand punch, snap it out and back quickly, rotate your fist on impact. Your fastest, safest strike — used to measure distance and set up everything else.'),
-      padDrill('Pad drill: jab reps', 'Holder calls "1" (jab) — striker reacts on the call.', '"1" (jab)'),
-    ]),
-    day(2, 'wrestling', 'Wrestling Stance & Shot', [
-      technique('Athletic/wrestling stance', 'Knees bent, hips low, chest up, weight balanced on the balls of your feet — like a mini squat. Lets you shoot or sprawl instantly.'),
-      technique('Penetration step (shooting motion)', 'Drop level, drive off your back leg, step deep between the (imaginary) opponent\'s legs. No contact yet — just groove the motion.', { noTeam: true }),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Breakfalls', [
-      technique(
-        'Breakfalls — priority skill',
-        'Learn to fall backward, sideways, and forward without injury before anything else on the ground. Slap the mat with your arm as you land to absorb impact, keep your chin tucked. Do this slowly on a mat or carpeted floor.',
-        { soloDesc: 'Solo falls — backward, sideways, forward, slow and controlled', teamDesc: 'Take turns falling while your partner watches and corrects your form' },
+  // Week 1
+  {
+    weekNumber: 1,
+    label: 'Week 1',
+    phase: 1,
+    phaseTitle: P1,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Hands: Lead Hook (3) & 1-2-3',
+        'Lead hook (3): turn the lead foot and hip, elbow level with fist',
+        '1-2-3',
+        { isPushupTest: true },
       ),
-    ]),
-    day(5, 'integration', 'Light Flow', [
-      technique('Shadow flow: stance → jab → sprawl → stand back up', 'Chain this week\'s pieces together at a cooperative, unhurried pace. No live sparring yet — the goal is smooth transitions.'),
-    ], { circuit: true }),
-  ]),
-  week(2, 1, P1, [
-    day(1, 'striking', 'Jab-Cross, Head Movement', [
-      technique('Jab–cross', 'Jab with the lead hand, immediately follow with a straight rear-hand cross, rotating your hips and rear foot into it.'),
-      technique('Head movement: slip left/right', 'Bend at the knees and waist to move your head just off the centerline, then return to guard. Practice slipping an imaginary jab.'),
-      padDrill('Pad drill: jab-cross', 'Holder calls "1"/"2" combos — striker reacts.', '"1"/"2" combos'),
-    ]),
-    day(2, 'wrestling', 'Sprawl', [
-      technique('Sprawl (defending a shot)', 'Kick your legs back and drop your hips as the opponent shoots, sprawling your weight onto their upper back.', { soloDesc: 'Solo reps — sprawl against an imaginary shot', teamDesc: 'Partner shoots lightly, you sprawl to defend — swap roles each round' }),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Guard & Hip Escape', [
-      technique('Guard position', 'On your back, legs wrapped around your partner\'s hips or hooked — this is your main defensive position on the bottom.'),
-      technique('Hip escape (shrimping)', 'Push off with your feet to slide your hips away and create space — the core movement for almost every ground escape.'),
-    ]),
-    day(5, 'integration', 'Light Flow', [
-      technique('Shadow flow: stance → jab-cross → sprawl → stand back up', 'Chain this week\'s pieces together, cooperative pace only.'),
-    ], { circuit: true }),
-  ]),
-  week(3, 1, P1, [
-    day(1, 'striking', 'Jab-Cross-Hook, Low Kick Check', [
-      technique('Jab–cross–hook', 'Add a lead-hand hook after the cross — pivot your lead foot and rotate your hip into a horizontal punch.'),
-      technique('Checking a low kick', 'Lift your lead shin to block an incoming low kick with your shin, not your foot.'),
-      padDrill('Pad drill: jab-cross-hook', 'Holder calls "1"/"2"/"3" — striker reacts.', '"1"/"2"/"3"'),
-    ]),
-    day(2, 'wrestling', 'Collar Tie & Clinch', [
-      technique('Collar tie & clinch frame', 'One hand behind the opponent\'s neck, the other on their bicep or shoulder, keeping a frame that controls distance.'),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Mount Position', [
-      technique('Mount position (top and bottom)', 'Top: straddle the torso, knees pinched, weight forward. Bottom: know how it feels so you recognize when you need to escape.'),
-      technique('Basic mount escape (bridge and roll)', 'From bottom mount, trap an arm and leg on one side, bridge your hips explosively, and roll them over.'),
-    ]),
-    day(5, 'integration', 'Light Flow', [
-      technique('Combine week\'s skills', 'Chain stance, striking combo, and mount escape at a cooperative pace.'),
-    ], { circuit: true }),
-  ]),
-  week(4, 1, P1, [
-    day(1, 'striking', 'Teep & Roundhouse', [
-      technique('The teep (push kick)', 'Drive your heel or ball of the foot straight into the opponent\'s hip or midsection to push them back and control range.'),
-      technique('Basic roundhouse kick to the pad', 'Pivot your standing foot, swing your shin through the target, keep your guard up on the way through.'),
-      padDrill('Pad drill: combo + kicks', 'Holder calls 1/2/3 plus kicks — striker reacts.', '1/2/3 + kicks'),
-    ]),
-    day(2, 'wrestling', 'Single-Leg Entry', [
-      technique('Single-leg takedown entry', 'Shoot in on one of the opponent\'s legs, wrap it up, and drive through — walk-through pace only this week, no resistance.', { noTeam: true, solo: { rounds: 4 } }),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Side Control', [
-      technique('Side control position', 'Chest to chest, perpendicular to your partner, controlling their far arm and near hip.'),
-      technique('Basic side control escape', 'Frame an arm against their hip/shoulder, create space with a hip escape, and recover guard.'),
-    ]),
-    day(5, 'integration', 'Light Flow', [
-      technique('Combine week\'s skills', 'Cooperative pace only — no live sparring this month.'),
-    ], { circuit: true }),
-  ]),
-  week(5, 2, P2, [
-    day(1, 'striking', 'Uppercut Combo', [
-      technique('The uppercut', 'Dip your knees slightly, drive your fist straight up through the target from underneath, staying tight to your body.'),
-      technique('Jab-cross-hook-uppercut combo', 'Chain all four strikes smoothly — footwork resets your balance between each shot.'),
-      padDrill('Pad drill: full combo', 'Holder calls the full 4-punch combo.', 'jab-cross-hook-uppercut'),
-    ]),
-    day(2, 'wrestling', 'Double-Leg', [
-      technique('Double-leg takedown', 'Shoot low, wrap both legs, drive your shoulder into their hips and lift/drive through — slow reps first, then light resistance.', { teamDesc: 'Light-resistance reps — attacker shoots, defender gives ~30% resistance, swap every round' }),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Closed Guard', [
-      technique('Closed guard basics', 'Ankles locked behind their back, control their posture by pulling on the collar/wrists — break their posture down to attack.'),
-    ]),
-    day(5, 'integration', 'Flow + Light Ground Sparring', [
-      technique('Flow: strike → shoot/takedown → land in guard/mount → drill escape', 'Chain everything together at a cooperative pace, then hold the position and drill the escape.'),
-    ], { circuit: true }),
-  ]),
-  week(6, 2, P2, [
-    day(1, 'striking', 'Roundhouse & Combos', [
-      technique('Roundhouse kick with hip rotation', 'Full hip rotation through the kick for power — pivot the standing foot all the way through.'),
-      technique('Kick-punch combos', 'Mix kicks and punches in one sequence, resetting your stance between weapons.'),
-      padDrill('Pad drill: kick-punch combos', 'Holder calls mixed kick/punch combos.', 'kick-punch combos'),
-    ]),
-    day(2, 'wrestling', 'Sprawl-and-Control', [
-      technique('Sprawl-and-control after a shot defense', 'After sprawling, don\'t just stop — drive your weight down and work to control the opponent\'s upper body.'),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Armbar from Guard', [
-      technique('Armbar from guard', 'Control one arm, swing a leg over the head, extend your hips to hyperextend the elbow. Drill slowly, tap early, no resistance yet.', { soloDesc: 'Solo — walk through the mechanics against an imaginary arm', teamDesc: 'Drill slowly at zero resistance — tap early, swap roles every round' }),
-    ]),
-    day(5, 'integration', 'Flow + Very Light Positional Sparring', [
-      technique('Flow: strike → takedown → position → escape', 'Chain everything together, then hold position for a drill.'),
-      liveSparring(
-        'Very light positional ground sparring',
-        'Start in a set position (guard/mount/side control). Partner tries to escape or sweep at ~30% effort. Tap immediately to any submission.',
-        { workSec: 2 * 60, restSec: 60, rounds: 2, label: 'Positional sparring, 30% effort, tap early' },
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P1),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Rear Roundhouse & 1-Rear Kick',
+        'Rear roundhouse: pivot, turn the hip over, hit with the shin',
+        '1-rear kick',
       ),
-    ], { circuit: true }),
-  ]),
-  week(7, 2, P2, [
-    day(1, 'striking', 'Elbows / Knees', [
-      technique('Elbows or knees in the clinch', 'Short, tight elbow strikes or knees driven up through the opponent\'s midsection while controlling the clinch.'),
-      padDrill('Pad drill: elbow/knee combos', 'Holder calls elbow/knee combos.', 'elbow/knee combos'),
-    ]),
-    day(2, 'wrestling', 'Clinch Dirty Boxing', [
-      technique('Clinch dirty boxing', 'Short punches and knees while controlling a collar tie or over/underhook — stay tight, don\'t lean back.'),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Rear Naked Choke Entry', [
-      technique('Rear naked choke entry from back control', 'Seat belt grip from the back, slide one arm under the chin, lock your hands, squeeze. Drill only, very light.', { soloDesc: 'Solo — walk through hand positioning and grip', teamDesc: 'Drill only, very light pressure — tap early, swap roles every round' }),
-    ]),
-    day(5, 'integration', 'Flow + Light Positional Sparring', [
-      technique('Flow rounds', 'Chain strike → takedown → position at a cooperative pace.'),
-      liveSparring(
-        'Light positional ground sparring',
-        'From a set position, roll at ~30% effort to escape or submit. Tap early and often.',
-        { workSec: 2 * 60, restSec: 60, rounds: 3, label: 'Positional sparring, 30% effort' },
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P1),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: High Guard, Parry & Return 2',
+        'High guard block and parry',
+        'Parry the jab, return 2',
       ),
-    ], { circuit: true }),
-  ]),
-  week(8, 2, P2, [
-    day(1, 'striking', 'Defense Focus', [
-      technique('Parrying, blocking kicks, checking', 'Redirect punches with an open glove, check kicks with your shin, keep your guard tight throughout.'),
-      padDrill('Pad drill: defense reactions', 'Holder throws to pads, striker parries/blocks/checks on call.', 'defense reactions'),
-    ]),
-    day(2, 'wrestling', 'Takedown-to-Top Chain', [
-      technique('Takedown-to-top-position chain', 'Shoot, complete the takedown, then immediately work to pass into side control rather than stopping at the takedown.'),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Guard Passing + Chains', [
-      technique('Guard passing basics', 'Control the legs/hips, stay heavy, work around rather than through the guard.'),
-      technique('Escape-to-guard-to-sweep chain', 'Link a bottom escape straight into recovering guard and attempting a sweep — think in sequences, not single moves.'),
-    ]),
-    day(5, 'integration', 'Flow + Light Positional Sparring', [
-      technique('Flow rounds', 'Chain strike → takedown → position at a cooperative pace.'),
-      liveSparring(
-        'Light positional ground sparring',
-        'From a set position, roll at ~30% effort to escape or submit. Tap early and often.',
-        { workSec: 2 * 60, restSec: 60, rounds: 3, label: 'Positional sparring, 30% effort' },
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 2
+  {
+    weekNumber: 2,
+    label: 'Week 2',
+    phase: 1,
+    phaseTitle: P1,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Hands: Rear Uppercut (6) & 1-6-3',
+        'Rear uppercut (6): small knee dip, drive up, stay compact',
+        '1-6-3',
       ),
-    ], { circuit: true }),
-  ]),
-  week(9, 3, P3, [
-    day(1, 'striking', 'Combo Chains', [
-      technique('Combo chains (jab-cross-hook-kick)', 'Longer combinations with a kick on the end — footwork resets your base after each strike.'),
-      padDrill('Pad drill: random combo calls', 'Holder calls random combos on the fly — striker reacts without knowing what\'s next.', 'random combos'),
-    ]),
-    day(2, 'wrestling', 'Live Takedown Reps', [
-      liveSparring(
-        'Live takedown reps, 50% resistance',
-        'One partner attempts a takedown, the other defends lightly at ~50%. Switch roles after each attempt.',
-        {
-          workSec: 90,
-          restSec: 45,
-          rounds: 3,
-          label: 'Takedown reps, 50% resistance — you each get equal reps attacking and defending',
-          turnBased: true,
-          roles: ['attempting the takedown', 'defending at ~50% resistance'],
-        },
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P1),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Lead Roundhouse & 1-2-Lead Kick',
+        'Lead roundhouse: quick step, then turn the hip',
+        '1-2-lead kick',
       ),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Positional Sparring', [
-      liveSparring(
-        'Positional sparring',
-        'Start in guard/mount/side control, roll at ~50% to escape or submit. Tap early and often.',
-        { workSec: 3 * 60, restSec: 60, rounds: 4, label: 'Positional sparring, 50% effort' },
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P1),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Low Kick Check & Return 2-3',
+        'Check a low kick with the shin, both legs',
+        'Check, then 2-3',
       ),
-    ]),
-    day(5, 'integration', 'Full Integration', [
-      liveSparring(
-        'Full integration round',
-        'Light striking round → clinch/takedown attempt → ground positional round, all at ~40-50% intensity.',
-        { workSec: 3 * 60, restSec: 60, rounds: 3, label: 'Striking → takedown → ground, 40-50% intensity' },
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 3
+  {
+    weekNumber: 3,
+    label: 'Week 3',
+    phase: 1,
+    phaseTitle: P1,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Hands: Lead Uppercut (5), Rear Hook (4) & 1-2-5-4',
+        'Lead uppercut (5) and rear hook (4)',
+        '1-2-5-4',
+        { isPushupTest: true },
       ),
-    ], { circuit: true }),
-  ]),
-  week(10, 3, P3, [
-    day(1, 'striking', 'Combo Chains', [
-      technique('Combo chains (jab-cross-hook-kick)', 'Keep building longer combinations — speed and rhythm over power.'),
-      padDrill('Pad drill: random combo calls', 'Holder calls random combos on the fly.', 'random combos'),
-    ]),
-    day(2, 'wrestling', 'Live Takedown Reps', [
-      liveSparring(
-        'Live takedown reps, 50% resistance',
-        'One attempts, the other defends lightly at ~50%. Switch roles after each attempt.',
-        {
-          workSec: 90,
-          restSec: 45,
-          rounds: 3,
-          label: 'Takedown reps, 50% resistance — you each get equal reps attacking and defending',
-          turnBased: true,
-          roles: ['attempting the takedown', 'defending at ~50% resistance'],
-        },
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P1),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Body/Low Roundhouse & 2-3-Rear Low Kick',
+        'Body and low roundhouse',
+        '2-3-rear low kick',
       ),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Positional Sparring', [
-      liveSparring(
-        'Positional sparring',
-        'Roll at ~50% to escape or submit from a set position. Tap early and often.',
-        { workSec: 3 * 60, restSec: 60, rounds: 4, label: 'Positional sparring, 50% effort' },
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P1),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Catch/Block Hooks & Return 3-2',
+        'Catch and block against hooks',
+        'Block hook, return 3-2',
       ),
-    ]),
-    day(5, 'integration', 'Full Integration', [
-      liveSparring(
-        'Full integration round',
-        'Light striking → clinch/takedown attempt → ground positional round, ~40-50% intensity.',
-        { workSec: 3 * 60, restSec: 60, rounds: 3, label: 'Striking → takedown → ground, 40-50% intensity' },
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 4
+  {
+    weekNumber: 4,
+    label: 'Week 4',
+    phase: 1,
+    phaseTitle: P1,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Hands: Head/Body Hooks & 1-2-3-2',
+        'Hook variations: head and body',
+        '1-2-3-2',
       ),
-    ], { circuit: true }),
-  ]),
-  week(11, 3, P3, [
-    day(1, 'striking', 'Light Technical Sparring', [
-      liveSparring(
-        'Light technical sparring',
-        'Mouthguards on, ~50% power. Focus entirely on technique and control, not on winning the exchange.',
-        { workSec: 3 * 60, restSec: 60, rounds: 3, label: 'Technical sparring, 50% power' },
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P1),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Kick Off Punches & 3-2-Lead Kick',
+        'Kick off each punch: rhythm and balance',
+        '3-2-lead kick',
       ),
-    ]),
-    day(2, 'wrestling', 'Clinch Sparring', [
-      liveSparring(
-        'Clinch sparring',
-        'Work for a takedown or control only — no strikes. Reset and go again each round.',
-        { workSec: 2 * 60, restSec: 60, rounds: 4, label: 'Clinch sparring, control only' },
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P1),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Body Kick Check & 2-3-Rear Kick',
+        'Block or check body kicks',
+        'Check, 2-3-rear kick',
       ),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Open Rolling', [
-      liveSparring(
-        'Open rolling',
-        'Low intensity, focus on staying calm and using the positions you\'ve learned rather than scrambling.',
-        { workSec: 4 * 60, restSec: 60, rounds: 3, label: 'Open rolling, low intensity' },
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 5
+  {
+    weekNumber: 5,
+    label: 'Week 5',
+    phase: 2,
+    phaseTitle: P2,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Knees: Straight/Curved Knee & 1-2-Rear Knee',
+        'Straight and curved knee',
+        '1-2-rear knee',
+        { isPushupTest: true },
       ),
-    ]),
-    day(5, 'integration', 'Full Integration', [
-      liveSparring(
-        'Full integration',
-        'Combine all three — light striking → clinch/takedown → ground positional, 40-50% intensity throughout.',
-        { workSec: 3 * 60, restSec: 60, rounds: 3, label: 'Full integration, 40-50% intensity' },
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P2),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Knees: Step Lead Knee & Teep, 2-Rear Knee',
+        'Lead knee with a step',
+        'Teep, then 2-rear knee',
       ),
-    ], { circuit: true }),
-  ]),
-  week(12, 3, P3, [
-    day(1, 'striking', 'Light Technical Sparring', [
-      liveSparring(
-        'Light technical sparring',
-        'Mouthguards on, ~50% power. Focus entirely on technique and control, not on winning the exchange.',
-        { workSec: 3 * 60, restSec: 60, rounds: 3, label: 'Technical sparring, 50% power' },
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P2),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Slip Left/Right & Slip, 2-3',
+        'Slip left and right',
+        'Slip, 2-3',
       ),
-    ]),
-    day(2, 'wrestling', 'Clinch Sparring', [
-      liveSparring(
-        'Clinch sparring',
-        'Work for a takedown or control only — no strikes.',
-        { workSec: 2 * 60, restSec: 60, rounds: 4, label: 'Clinch sparring, control only' },
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 6
+  {
+    weekNumber: 6,
+    label: 'Week 6',
+    phase: 2,
+    phaseTitle: P2,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Elbows: Horizontal Elbow & 1-2-Rear Elbow',
+        'Horizontal elbow, lead and rear',
+        '1-2-rear elbow',
       ),
-    ], { circuit: true }),
-    restDay,
-    day(4, 'ground', 'Open Rolling', [
-      liveSparring(
-        'Open rolling',
-        'Low intensity, 3–5 min rounds. Stay calm and use the positions you\'ve learned.',
-        { workSec: 5 * 60, restSec: 60, rounds: 3, label: 'Open rolling, low intensity' },
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P2),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Elbows: Uppercut/Downward Elbow & 3-Rear Elbow',
+        'Uppercut elbow and downward elbow',
+        '3-rear elbow',
       ),
-    ]),
-    day(5, 'integration', 'Full Integration — Program Complete', [
-      liveSparring(
-        'Full integration — final week',
-        'Combine all three — light striking → clinch/takedown → ground positional, 40-50% intensity throughout. Consider in-person coaching before pushing to full-speed sparring.',
-        { workSec: 3 * 60, restSec: 60, rounds: 3, label: 'Full integration, 40-50% intensity' },
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P2),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Pull Back & 2-3-Rear Kick',
+        'Pull back from straight punches',
+        'Pull, 2-3-rear kick',
       ),
-    ], { circuit: true }),
-  ]),
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 7
+  {
+    weekNumber: 7,
+    label: 'Week 7',
+    phase: 2,
+    phaseTitle: P2,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Entries: Knee & Elbow Entries & 1-Knee-Elbow',
+        'Knee and elbow entries',
+        '1-knee-elbow',
+        { isPushupTest: true },
+      ),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P2),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Teep: Stop a Kick / Step In & Teep, 1-2',
+        'Teep to stop a kick or step in',
+        'Teep, 1-2',
+      ),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P2),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Counter the Kick & Check, 2-3-2',
+        'Counter the kick',
+        'Check, 2-3-2',
+      ),
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Ramadan Block (5 weeks: 101..105)
+  ramadanWeek(1),
+  ramadanWeek(2),
+  ramadanWeek(3),
+  ramadanWeek(4),
+  ramadanWeek(5),
+  // Week 8 (Return week, easier)
+  {
+    weekNumber: 8,
+    label: 'Week 8',
+    phase: 2,
+    phaseTitle: `${P2} (Return Week)`,
+    isDeload: true,
+    days: [
+      muayThaiDay(1, 'Mon', 'Return: Knees & 1-2-Knee', 'Review: knees', '1-2-knee', { isDeload: true }),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P2, { sets: 2 }),
+      muayThaiDay(3, 'Wed', 'Return: Elbows & 1-2-Elbow', 'Review: elbows', '1-2-elbow', { isDeload: true }),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P2, { sets: 2 }),
+      muayThaiDay(5, 'Fri', 'Return: Block, Check, Slip & 2-3', 'Review: block, check, slip', 'Defend, then 2-3', {
+        isDeload: true,
+      }),
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 9
+  {
+    weekNumber: 9,
+    label: 'Week 9',
+    phase: 3,
+    phaseTitle: P3,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Chains: 4-Strike Chains & 1-2-3-Rear Kick',
+        '4-strike chains',
+        '1-2-3-rear kick',
+        { isPushupTest: true },
+      ),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P3),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Switch Kick & 1-2-Switch Kick',
+        'Switch kick: quick foot switch, then lead kick',
+        '1-2-switch kick',
+      ),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P3),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Angles: Angle Step L/R & 1-2, Step Off, 2',
+        'Angle step left and right after a combination',
+        '1-2, step off, 2',
+      ),
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 10
+  {
+    weekNumber: 10,
+    label: 'Week 10',
+    phase: 3,
+    phaseTitle: P3,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Chains: 5-Strike Chains & 1-2-3-2-Lead Kick',
+        '5-strike chains',
+        '1-2-3-2-lead kick',
+      ),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P3),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Switch Kick Off Punches & 3-2-Switch Kick',
+        'Switch kick off punches',
+        '3-2-switch kick',
+      ),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P3),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Angles: Counter & Leave on Angle',
+        'Counter and leave on an angle',
+        'Parry, 2-3, step off, rear kick',
+      ),
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 11
+  {
+    weekNumber: 11,
+    label: 'Week 11',
+    phase: 3,
+    phaseTitle: P3,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Chains: 6-Strike Chains & 1-2-5-2-Knee-Elbow',
+        '6-strike chains',
+        '1-2-5-2-knee-elbow',
+        { isPushupTest: true },
+      ),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P3),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Kicks: Mix Levels & 1-2-Low Kick-3-2',
+        'Mix head, body and low targets',
+        '1-2-low kick-3-2',
+      ),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P3),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Defence: Defend & Counter at Speed',
+        'Defend and counter at speed',
+        'Check, 2-3-2-knee',
+      ),
+      saturdayLight(),
+      sundayVeryLight(),
+    ],
+  },
+  // Week 12
+  {
+    weekNumber: 12,
+    label: 'Week 12',
+    phase: 3,
+    phaseTitle: P3,
+    days: [
+      muayThaiDay(
+        1,
+        'Mon',
+        'Flow: Best Combinations & 1-2-3-2-Switch Kick',
+        'Free flow: your best combinations',
+        '1-2-3-2-switch kick',
+      ),
+      strengthDay(2, 'Tue', 'A', STRENGTH_A_P3),
+      muayThaiDay(
+        3,
+        'Wed',
+        'Flow: Kicks, Knees, Elbows & Teep-2-Knee-Elbow',
+        'Free flow: kicks, knees and elbows',
+        'Teep-2-knee-elbow',
+      ),
+      strengthDay(4, 'Thu', 'B', STRENGTH_B_P3),
+      muayThaiDay(
+        5,
+        'Fri',
+        'Final Flow & Filmed Round',
+        'Final flow and filmed round',
+        'Freestyle: defend, counter, angle',
+      ),
+      saturdayLight(),
+      sundayVeryLight(true),
+    ],
+  },
 ]
 
 export const TOTAL_WEEKS = PROGRAM.length

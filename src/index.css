@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 }
 
 html, body {
   height: 100%;
   margin: 0;
-  background: #08080c;
+  background: #0d0f0e;
 }
 
 body {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
   display: flex;
   justify-content: center;
@@ -23,8 +23,8 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(120% 100% at 50% 0%, #171622 0%, #0a0a10 55%, #08080c 100%);
-  color: #f1eef7;
+  background: #0e100f;
+  color: #f4f5f3;
   position: relative;
   isolation: isolate;
 }
@@ -38,13 +38,48 @@ body {
 }
 
 @layer components {
+  .light-canvas {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f5f3 100%);
+    color: #141714;
+  }
+
+  .light-card {
+    background: #ffffff;
+    border: 1px solid rgba(20, 23, 20, 0.06);
+    box-shadow: 0 12px 32px rgba(20, 23, 20, 0.05);
+  }
+
+  .dark-sheet {
+    background: #0e100f;
+    color: #f4f5f3;
+  }
+
   .surface {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
+  .lime-glow-card {
+    background:
+      radial-gradient(110% 85% at 50% 105%, rgba(163, 198, 57, 0.55) 0%, rgba(122, 158, 35, 0.22) 45%, rgba(20, 24, 17, 0.98) 82%),
+      #141811;
+    border: 1px solid rgba(180, 214, 84, 0.18);
+  }
+
+  .lime-glow-card-alt {
+    background:
+      radial-gradient(95% 80% at 35% 100%, rgba(180, 214, 84, 0.48) 0%, rgba(110, 145, 32, 0.18) 48%, rgba(20, 24, 17, 0.98) 84%),
+      #141811;
+    border: 1px solid rgba(180, 214, 84, 0.16);
+  }
+
   .pill-toggle {
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .pill-toggle-light {
+    background: rgba(20, 23, 20, 0.05);
+    border: 1px solid rgba(20, 23, 20, 0.08);
   }
 }

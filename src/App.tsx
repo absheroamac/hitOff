@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-d
 import { AuthProvider, useAuth } from './lib/AuthContext'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
+import { PlanPage } from './pages/PlanPage'
 import { WeekPage } from './pages/WeekPage'
 import { DayPage } from './pages/DayPage'
 import { Profile } from './pages/Profile'
@@ -21,7 +22,7 @@ function Gate({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-const NAV_ROUTES = new Set(['/', '/stats', '/profile'])
+const NAV_ROUTES = new Set(['/', '/plan', '/stats', '/profile'])
 
 function AppRoutes() {
   const location = useLocation()
@@ -35,6 +36,14 @@ function AppRoutes() {
           element={
             <Gate>
               <Dashboard />
+            </Gate>
+          }
+        />
+        <Route
+          path="/plan"
+          element={
+            <Gate>
+              <PlanPage />
             </Gate>
           }
         />

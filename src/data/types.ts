@@ -1,21 +1,33 @@
-export type DayType = 'striking' | 'wrestling' | 'rest' | 'ground' | 'integration' | 'optional'
+export type DayType =
+  | 'muay_thai'
+  | 'strength_a'
+  | 'strength_b'
+  | 'light'
+  | 'very_light'
+  | 'rest'
+
+export type DayLevel = 'Hard' | 'Medium' | 'Light' | 'Very light' | 'Rest'
+
+export type ChecklistGroup = 'main' | 'pushups' | 'widesit'
 
 export interface TimerConfig {
   workSec: number
   restSec: number
-  /** Rounds each partner gets when turnBased is true; total rounds otherwise. */
+  /** Total rounds (or rounds per partner when turnBased is true). */
   rounds: number
   label: string
-  /** True when partners take turns in distinct roles (e.g. striker/holder) that must swap so both get equal time. */
+  /** True when partners take turns in distinct roles (e.g. caller/striker). */
   turnBased?: boolean
-  /** [active-partner role, other-partner role], e.g. ['striking the pads', 'holding pads & calling combos']. */
+  /** [active-partner role, other-partner role]. */
   roles?: [string, string]
+  /** Optional mid-round swap cue interval in seconds (e.g. 60s for 2-min Muay Thai rounds). */
+  swapEverySec?: number
   /**
-   * Named sub-phases that play in sequence within a single round (e.g. warm-up: jump rope → mobility → shadowboxing).
-   * Durations should sum to workSec. The timer auto-advances between them and announces each one.
+   * Named sub-phases that play in sequence within a single round (e.g. warm-up, wide sit).
+   * The timer auto-advances between them and announces each one.
    */
   segments?: { label: string; sec: number }[]
-  /** Cyclic exercise names for each round, e.g. a 6-exercise circuit run for 18 total rounds. Shown alongside "Round N / total". */
+  /** Cyclic exercise names for each round. */
   roundLabels?: string[]
 }
 
@@ -23,23 +35,36 @@ export interface SessionTask {
   id: string
   label: string
   description: string
-  /** Practicing alone — shadow reps, solo drilling. Omit if the task truly requires a partner (e.g. live sparring). */
+  checklistGroup: ChecklistGroup
+  /** Practicing alone — shadow reps, bag work, solo strength. */
   solo?: TimerConfig
-  /** Practicing with your partner — holder/striker or feed/defend roles, swapping each round. */
+  /** Practicing with a partner — caller/striker swaps, no contact without proper pads. */
   team?: TimerConfig
 }
 
 export interface DaySession {
   id: string
   dayNumber: number
+  dayName: string
   type: DayType
+  level: DayLevel
+  totalMinutes: number
   title: string
+  isPushupTest?: boolean
+  isWeeklyCheck?: boolean
+  /** Optional strength exercises metadata for logging sets & reps. */
+  strengthExercises?: { name: string; target: string; sets: number }[]
   tasks: SessionTask[]
 }
 
 export interface Week {
+  /** 1..12 for main weeks, 101..105 for Ramadan block weeks 1..5 */
   weekNumber: number
-  phase: 1 | 2 | 3
+  /** Display label, e.g. "Week 1" or "Ramadan Week 1" */
+  label: string
+  phase: 1 | 2 | 3 | 'ramadan'
   phaseTitle: string
+  isRamadan?: boolean
+  isDeload?: boolean
   days: DaySession[]
 }
