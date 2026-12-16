@@ -305,9 +305,10 @@ export function Dashboard() {
           </div>
 
           <div className="flex gap-3.5 overflow-x-auto pb-3 -mx-5 px-5">
+            {/* Card 1: PRIMARY HERO — Today's Session (Vibrant Olive-Lime) */}
             <Link
               to={`/week/${todaySlot.week.weekNumber}/day/${todaySlot.day.id}`}
-              className="relative overflow-hidden rounded-[26px] p-4 w-[172px] h-[222px] shrink-0 flex flex-col justify-between bg-[#14180F] border border-[#2C361B] active:scale-[0.98] transition-transform"
+              className="relative overflow-hidden rounded-[26px] p-4 w-[184px] h-[224px] shrink-0 flex flex-col justify-between bg-[#14180F] border border-[#3B4C20] shadow-[0_12px_30px_rgba(163,198,57,0.12)] active:scale-[0.98] transition-transform"
             >
               <svg className="absolute inset-x-0 bottom-0 w-full h-[155px] pointer-events-none" viewBox="0 0 180 160" fill="none">
                 <defs>
@@ -316,8 +317,8 @@ export function Dashboard() {
                   </filter>
                   <linearGradient id="limeWave" x1="20" y1="30" x2="150" y2="155" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="#D6F08A" stopOpacity="0.95" />
-                    <stop offset="55%" stopColor="#9BBF38" stopOpacity="0.75" />
-                    <stop offset="100%" stopColor="#425517" stopOpacity="0.2" />
+                    <stop offset="55%" stopColor="#9BBF38" stopOpacity="0.78" />
+                    <stop offset="100%" stopColor="#425517" stopOpacity="0.22" />
                   </linearGradient>
                 </defs>
                 <path
@@ -329,98 +330,100 @@ export function Dashboard() {
 
               <div className="relative z-10 flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[15px] font-normal text-white leading-snug">Today’s Session</div>
-                  <div className="text-[13px] text-white/50 mt-0.5 tabular-nums">
+                  <div className="text-[15px] font-medium text-white leading-snug">Today’s Session</div>
+                  <div className="text-[13px] text-white/55 mt-0.5 tabular-nums">
                     {todayDoneTasks}/{todaySlot.day.tasks.length}
                   </div>
                 </div>
-                <span className="w-8 h-8 rounded-full border border-white/15 bg-white/[0.08] flex items-center justify-center text-white/80 text-xs shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[#B4D654] text-[#141714] font-semibold flex items-center justify-center text-xs shrink-0">
                   ›
                 </span>
               </div>
 
               <div className="relative z-10">
-                <div className="text-[11px] uppercase tracking-wider text-[#DDF29C]/90 font-medium mb-1">
+                <div className="text-[11px] uppercase tracking-wider text-[#DDF29C] font-medium mb-1">
                   {todayLevel} · {todayMinutes}m
                 </div>
-                <div className="text-xs text-white/85 font-normal line-clamp-2 leading-relaxed">
+                <div className="text-xs text-white/90 font-normal line-clamp-2 leading-relaxed">
                   {todaySlot.day.title}
                 </div>
               </div>
             </Link>
 
+            {/* Card 2: SECONDARY — Current Week (Cool Obsidian Slate) */}
             <Link
               to={`/week/${todaySlot.week.weekNumber}`}
-              className="relative overflow-hidden rounded-[26px] p-4 w-[172px] h-[222px] shrink-0 flex flex-col justify-between bg-[#14180F] border border-[#2C361B] active:scale-[0.98] transition-transform"
+              className="relative overflow-hidden rounded-[26px] p-4 w-[166px] h-[224px] shrink-0 flex flex-col justify-between bg-[#141518] border border-white/[0.08] active:scale-[0.98] transition-transform"
             >
               <svg className="absolute inset-x-0 bottom-0 w-full h-[155px] pointer-events-none" viewBox="0 0 180 160" fill="none">
                 <defs>
                   <filter id="glow2" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="15" />
+                    <feGaussianBlur stdDeviation="16" />
                   </filter>
-                  <radialGradient id="limeCrown" cx="50%" cy="62%" r="55%">
-                    <stop offset="0%" stopColor="#DCF494" stopOpacity="0.95" />
-                    <stop offset="60%" stopColor="#94B732" stopOpacity="0.7" />
-                    <stop offset="100%" stopColor="#354512" stopOpacity="0.15" />
+                  <radialGradient id="slateCrown" cx="50%" cy="62%" r="55%">
+                    <stop offset="0%" stopColor="#CBD5E1" stopOpacity="0.42" />
+                    <stop offset="60%" stopColor="#64748B" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="#1E293B" stopOpacity="0.05" />
                   </radialGradient>
                 </defs>
                 <path
                   d="M28 155 C 24 115, 38 78, 52 72 C 66 66, 70 86, 76 80 C 83 72, 84 42, 92 42 C 100 42, 101 72, 108 80 C 114 86, 118 66, 132 72 C 146 78, 160 115, 152 155 Z"
-                  fill="url(#limeCrown)"
+                  fill="url(#slateCrown)"
                   filter="url(#glow2)"
                 />
               </svg>
 
               <div className="relative z-10 flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[15px] font-normal text-white leading-snug">{todaySlot.week.label}</div>
-                  <div className="text-[13px] text-white/50 mt-0.5 tabular-nums">{weekDaysDone}/7</div>
+                  <div className="text-[15px] font-normal text-white/90 leading-snug">{todaySlot.week.label}</div>
+                  <div className="text-[13px] text-white/45 mt-0.5 tabular-nums">{weekDaysDone}/7</div>
                 </div>
-                <span className="w-8 h-8 rounded-full border border-white/15 bg-white/[0.08] flex items-center justify-center text-white/80 text-xs shrink-0">
+                <span className="w-8 h-8 rounded-full border border-white/15 bg-white/[0.06] flex items-center justify-center text-white/75 text-xs shrink-0">
                   ›
                 </span>
               </div>
 
               <div className="relative z-10">
-                <div className="text-[11px] uppercase tracking-wider text-[#DDF29C]/90 font-medium mb-1">
+                <div className="text-[11px] uppercase tracking-wider text-slate-300/75 font-medium mb-1">
                   {todaySlot.week.isRamadan ? 'Ramadan Block' : `Phase ${todaySlot.week.phase}`}
                 </div>
-                <div className="text-xs text-white/85 font-normal line-clamp-2 leading-relaxed">
+                <div className="text-xs text-white/75 font-normal line-clamp-2 leading-relaxed">
                   {todaySlot.week.phaseTitle}
                 </div>
               </div>
             </Link>
 
+            {/* Card 3: SECONDARY — Body Map (Warm Smoked Charcoal & Sand) */}
             <button
               onClick={() => setBodyExpanded(true)}
-              className="relative overflow-hidden rounded-[26px] p-4 w-[172px] h-[222px] shrink-0 flex flex-col justify-between bg-[#14180F] border border-[#2C361B] active:scale-[0.98] transition-transform text-left"
+              className="relative overflow-hidden rounded-[26px] p-4 w-[166px] h-[224px] shrink-0 flex flex-col justify-between bg-[#171513] border border-white/[0.08] active:scale-[0.98] transition-transform text-left"
             >
               <svg className="absolute inset-x-0 bottom-0 w-full h-[155px] pointer-events-none" viewBox="0 0 180 160" fill="none">
                 <defs>
                   <filter id="glow3" x="-30%" y="-30%" width="160%" height="160%">
-                    <feGaussianBlur stdDeviation="16" />
+                    <feGaussianBlur stdDeviation="17" />
                   </filter>
                 </defs>
-                <circle cx="90" cy="112" r="52" fill="#A5CA42" fillOpacity="0.65" filter="url(#glow3)" />
+                <circle cx="90" cy="112" r="52" fill="#D4B886" fillOpacity="0.32" filter="url(#glow3)" />
               </svg>
 
               <div className="relative z-10 flex items-start justify-between gap-2 w-full">
                 <div>
-                  <div className="text-[15px] font-normal text-white leading-snug">Body Map</div>
-                  <div className="text-[13px] text-white/50 mt-0.5 tabular-nums">
+                  <div className="text-[15px] font-normal text-white/90 leading-snug">Body Map</div>
+                  <div className="text-[13px] text-white/45 mt-0.5 tabular-nums">
                     {avgRecoveryPct}% fresh
                   </div>
                 </div>
-                <span className="w-8 h-8 rounded-full border border-white/15 bg-white/[0.08] flex items-center justify-center text-white/80 text-xs shrink-0">
+                <span className="w-8 h-8 rounded-full border border-white/15 bg-white/[0.06] flex items-center justify-center text-white/75 text-xs shrink-0">
                   ›
                 </span>
               </div>
 
               <div className="relative z-10">
-                <div className="text-[11px] uppercase tracking-wider text-[#DDF29C]/90 font-medium mb-1">
+                <div className="text-[11px] uppercase tracking-wider text-amber-200/75 font-medium mb-1">
                   Recovery
                 </div>
-                <div className="text-xs text-white/85 font-normal line-clamp-2 leading-relaxed">
+                <div className="text-xs text-white/75 font-normal line-clamp-2 leading-relaxed">
                   {activeFatigueZones > 0
                     ? `${activeFatigueZones} muscle zones recovering`
                     : 'All zones recovered'}
