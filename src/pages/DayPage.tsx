@@ -42,9 +42,36 @@ export function DayPage() {
   const { isSkipped, skip, unskip, toggleSkip, skipRemaining, unskipAll } = useSkipped()
   const store = useTrainingStore()
 
-  const [mode, setMode] = useState<Mode>('solo')
+  const [mode, setMode] = useState<Mode>(() => {
+    try {
+      return localStorage.getItem('hitoff_mode') === 'team' ? 'team' : 'solo'
+    } catch {
+      return 'solo'
+    }
+  })
+  const [startsFirst, setStartsFirst] = useState<'me' | 'partner'>(() => {
+    try {
+      return localStorage.getItem('hitoff_starts_first') === 'partner' ? 'partner' : 'me'
+    } catch {
+      return 'me'
+    }
+  })
   const [activeTimer, setActiveTimer] = useState<{ task: SessionTask; cfg: TimerConfig; mode: Mode } | null>(null)
   const [guidedIndex, setGuidedIndex] = useState<number | null>(null)
+
+  const handleSelectMode = (m: Mode) => {
+    setMode(m)
+    try {
+      localStorage.setItem('hitoff_mode', m)
+    } catch {}
+  }
+
+  const handleSelectStartsFirst = (who: 'me' | 'partner') => {
+    setStartsFirst(who)
+    try {
+      localStorage.setItem('hitoff_starts_first', who)
+    } catch {}
+  }
 
   const week = PROGRAM.find((w) => w.weekNumber === Number(weekNumber))
   const rawDay = week?.days.find((d) => d.id === dayId)
@@ -84,6 +111,8 @@ export function DayPage() {
   const partnerIds = partners.map((p) => p.id)
   const myName = user?.user_metadata?.display_name ?? 'You'
   const partnerName = partners[0]?.display_name ?? 'Partner'
+  const firstName = startsFirst === 'me' ? myName : partnerName
+  const secondName = startsFirst === 'me' ? partnerName : myName
 
   const doneCount = day.tasks.filter((t) => isDone(week.weekNumber, day.id, t.id, user?.id)).length
   const pctDone = day.tasks.length ? Math.round((doneCount / day.tasks.length) * 100) : 0
@@ -243,7 +272,7 @@ export function DayPage() {
                 {(['solo', 'team'] as const).map((m) => (
                   <button
                     key={m}
-                    onClick={() => setMode(m)}
+                    onClick={() => handleSelectMode(m)}
                     className={`flex-1 rounded-full py-1.5 text-xs font-medium transition-all ${
                       mode === m ? 'bg-[#141714] text-white shadow-sm' : 'text-[#141714]/55'
                     }`}
@@ -261,6 +290,30 @@ export function DayPage() {
                 </button>
               )}
             </div>
+            {/* Who Goes First Selector (Team Mode) */}
+            {mode === 'team' && (
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+                <span className="text-[#8E928C]">Who strikes first?</span>
+                <div className="pill-toggle-light rounded-full flex p-0.5">
+                  <button
+                    onClick={() => handleSelectStartsFirst('me')}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
+                      startsFirst === 'me' ? 'bg-[#141714] text-white' : 'text-[#141714]/55'
+                    }`}
+                  >
+                    {myName} first
+                  </button>
+                  <button
+                    onClick={() => handleSelectStartsFirst('partner')}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
+                      startsFirst === 'partner' ? 'bg-[#141714] text-white' : 'text-[#141714]/55'
+                    }`}
+                  >
+                    {partnerName} first
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -450,6 +503,20 @@ export function DayPage() {
 
                     <p className="text-white/55 text-xs leading-relaxed mt-2">{task.description}</p>
 
+                    {mode === 'team' && cfg && (
+                      <div className="mt-2">
+                        {cfg.roles ? (
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#D4EC8A] bg-[#14180F] border border-[#2C361B] rounded-full px-2.5 py-0.5">
+                            1st: {firstName} ({cfg.roles[0]}) · 2nd: {secondName} ({cfg.roles[0]})
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center text-[11px] text-white/45 bg-white/[0.04] border border-white/[0.07] rounded-full px-2.5 py-0.5">
+                            Side by side · both together
+                          </span>
+                        )}
+                      </div>
+                    )}
+
                     {!mine && cfg && (
                       <div className="mt-2 flex items-center gap-3">
                         <button
@@ -619,6 +686,7 @@ export function DayPage() {
           swapEverySec={activeTimer.mode === 'team' ? activeTimer.cfg.swapEverySec : undefined}
           myName={myName}
           partnerName={partnerName}
+          startsFirst={startsFirst}
           segments={activeTimer.cfg.segments}
           roundLabels={activeTimer.cfg.roundLabels}
           guide={getVisualGuideForTask(activeTimer.task.label, activeTimer.task.description)}
@@ -646,6 +714,7 @@ export function DayPage() {
           swapEverySec={guidedCfg.effectiveMode === 'team' ? guidedCfg.cfg.swapEverySec : undefined}
           myName={myName}
           partnerName={partnerName}
+          startsFirst={startsFirst}
           segments={guidedCfg.cfg.segments}
           roundLabels={guidedCfg.cfg.roundLabels}
           autoStart={guidedIndex > 0}

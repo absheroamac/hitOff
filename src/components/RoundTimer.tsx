@@ -20,6 +20,7 @@ interface RoundTimerProps {
   roles?: [string, string]
   myName?: string
   partnerName?: string
+  startsFirst?: 'me' | 'partner'
   segments?: { label: string; sec: number }[]
   roundLabels?: string[]
   swapEverySec?: number
@@ -48,6 +49,7 @@ export function RoundTimer({
   roles,
   myName = 'You',
   partnerName = 'Partner',
+  startsFirst = 'me',
   segments,
   roundLabels,
   swapEverySec,
@@ -184,12 +186,16 @@ export function RoundTimer({
 
   const elapsedInWork = phase === 'work' ? Math.max(0, workSec - remaining) : 0
   const swapStep = swapEverySec && swapEverySec > 0 ? Math.floor(elapsedInWork / swapEverySec) : 0
-  const isMyTurn = swapEverySec ? (round + swapStep) % 2 === 1 : round % 2 === 1
+  const swapsPerRound = swapEverySec && swapEverySec > 0 ? Math.max(1, Math.round(workSec / swapEverySec)) : 1
+  const turnOffset = startsFirst === 'partner' ? 1 : 0
+  const totalSlot = swapEverySec ? (round - 1) * swapsPerRound + swapStep : round - 1
+  const isMyTurn = (totalSlot + turnOffset) % 2 === 0
   const activeName = isMyTurn ? myName : partnerName
   const otherName = isMyTurn ? partnerName : myName
   const activeRole = roles ? (isMyTurn ? roles[0] : roles[1]) : null
   const otherRole = roles ? (isMyTurn ? roles[1] : roles[0]) : null
   const yourTurnNumber = Math.ceil(round / 2)
+  const swapCountdown = swapEverySec && phase === 'work' ? remaining % swapEverySec || swapEverySec : null
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B0C0B] text-white px-6 overflow-hidden">
@@ -285,9 +291,25 @@ export function RoundTimer({
         )}
 
         {(turnBased || swapEverySec) && activeRole && phase !== 'done' && (
-          <div className={`text-xs font-medium mb-2 ${isMyTurn ? 'text-[#B4D654]' : 'text-sky-300'}`}>
-            {activeName}: {activeRole}
-            {swapEverySec ? ` · swaps every ${swapEverySec}s` : ''}
+          <div className="mb-3 text-center">
+            <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium border ${
+              isMyTurn
+                ? 'bg-[#14180F] border-[#B4D654]/40 text-[#D4EC8A]'
+                : 'bg-sky-500/15 border-sky-400/35 text-sky-200'
+            }`}>
+              <span className={`w-2 h-2 rounded-full ${isMyTurn ? 'bg-[#B4D654]' : 'bg-sky-400'}`} />
+              <span>
+                <strong>{activeName}</strong> {activeRole}
+              </span>
+              {swapCountdown !== null && (
+                <span className="text-white/45 tabular-nums">· swap in {swapCountdown}s</span>
+              )}
+            </div>
+            {otherRole && (
+              <div className="text-[11px] text-white/45 mt-1">
+                {otherName}: {otherRole}
+              </div>
+            )}
           </div>
         )}
 
