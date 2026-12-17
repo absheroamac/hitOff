@@ -105,8 +105,18 @@ export function Stats() {
             {store.pushupMaxLogs.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {store.pushupMaxLogs.map((l) => (
-                  <span key={l.date} className="text-[11px] bg-white/[0.05] border border-white/[0.08] rounded-full px-3 py-1 text-white/80 tabular-nums">
-                    {l.date} · <strong className="text-[#D4EC8A] font-medium">{l.max}</strong>
+                  <span key={`me-${l.date}`} className="text-[11px] bg-white/[0.05] border border-white/[0.08] rounded-full px-3 py-1 text-white/80 tabular-nums">
+                    {myName} · {l.date} · <strong className="text-[#D4EC8A] font-medium">{l.max}</strong>
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {store.partnerPushupMaxLogs.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {store.partnerPushupMaxLogs.map((l) => (
+                  <span key={`partner-${l.date}`} className="text-[11px] bg-white/[0.05] border border-white/[0.08] rounded-full px-3 py-1 text-white/80 tabular-nums">
+                    {partners[0]?.display_name ?? 'Partner'} · {l.date} · <strong className="text-sky-300 font-medium">{l.max}</strong>
                   </span>
                 ))}
               </div>

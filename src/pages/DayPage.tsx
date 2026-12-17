@@ -90,7 +90,9 @@ export function DayPage() {
 
   const dateKey = slot?.dateStr ?? toLocalDateStr(new Date())
   const existingMax = store.pushupMaxLogs.find((l) => l.date === dateKey)?.max
+  const existingPartnerMax = store.partnerPushupMaxLogs.find((l) => l.date === dateKey)?.max
   const [maxInput, setMaxInput] = useState<string>(existingMax ? String(existingMax) : '')
+  const [partnerMaxInput, setPartnerMaxInput] = useState<string>(existingPartnerMax ? String(existingPartnerMax) : '')
   const existingCheck = store.weeklyCheckLogs.find((l) => l.date === dateKey)
   const [weightInput, setWeightInput] = useState<string>(existingCheck?.weightKg ? String(existingCheck.weightKg) : '')
   const [heelInput, setHeelInput] = useState<string>(existingCheck?.heelDistanceCm ? String(existingCheck.heelDistanceCm) : '')
@@ -364,17 +366,32 @@ export function DayPage() {
         )}
 
         {/* Daily Push-up Target */}
-        {store.dailyPushupTarget !== null && !day.isPushupTest && day.type !== 'rest' && (
-          <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-2.5 text-xs text-white/65 flex items-center justify-between">
-            <span>
-              Push-up target (50% of {store.latestPushupMax}):{' '}
-              <strong className="text-[#D4EC8A] font-medium">{store.dailyPushupTarget} reps/set</strong>
-            </span>
-            {(store.latestPushupMax ?? 0) < 6 && (
-              <span className="text-amber-300 font-medium">Hands on table</span>
-            )}
-          </div>
-        )}
+        {(store.dailyPushupTarget !== null || (mode === 'team' && store.partnerDailyPushupTarget !== null)) &&
+          !day.isPushupTest &&
+          day.type !== 'rest' && (
+            <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-2.5 text-xs text-white/65 space-y-1">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span>
+                  50% target{mode === 'team' ? ` (${myName})` : ''}:{' '}
+                  <strong className="text-[#D4EC8A] font-medium">
+                    {store.dailyPushupTarget !== null ? `${store.dailyPushupTarget} reps/set` : '—'}
+                  </strong>
+                  {mode === 'team' && store.partnerDailyPushupTarget !== null && (
+                    <>
+                      {' · '}
+                      <span>{partnerName}: </span>
+                      <strong className="text-[#D4EC8A] font-medium">
+                        {store.partnerDailyPushupTarget} reps/set
+                      </strong>
+                    </>
+                  )}
+                </span>
+                {((store.latestPushupMax ?? 99) < 6 || (mode === 'team' && (store.latestPartnerPushupMax ?? 99) < 6)) && (
+                  <span className="text-amber-300 font-medium">Hands on table (&lt;6)</span>
+                )}
+              </div>
+            </div>
+          )}
 
         {/* Bad Day & Very Light Switches */}
         {rawDay.type !== 'rest' && (
@@ -503,11 +520,22 @@ export function DayPage() {
 
                     <p className="text-white/55 text-xs leading-relaxed mt-2">{task.description}</p>
 
+                    {cfg?.roundLabels && cfg.roundLabels.length > 0 && (
+                      <div className="mt-2.5 flex flex-col gap-1 bg-white/[0.03] border border-white/[0.06] rounded-xl px-3 py-2">
+                        {cfg.roundLabels.map((rl) => (
+                          <div key={rl} className="text-[11px] text-white/75 flex items-center gap-2">
+                            <span className="w-1 h-1 rounded-full bg-[#B4D654] shrink-0" />
+                            <span>{rl}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {mode === 'team' && cfg && (
                       <div className="mt-2">
                         {cfg.roles ? (
                           <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#D4EC8A] bg-[#14180F] border border-[#2C361B] rounded-full px-2.5 py-0.5">
-                            1st: {firstName} ({cfg.roles[0]}) · 2nd: {secondName} ({cfg.roles[0]})
+                            Start: {firstName} ({cfg.roles[0]}) · {secondName} ({cfg.roles[1]})
                           </span>
                         ) : (
                           <span className="inline-flex items-center text-[11px] text-white/45 bg-white/[0.04] border border-white/[0.07] rounded-full px-2.5 py-0.5">
@@ -544,33 +572,80 @@ export function DayPage() {
 
         {/* Push-up Max Test Logger */}
         {day.isPushupTest && (
-          <div className="rounded-[24px] bg-[#14180F] border border-[#2C361B] p-4 space-y-2.5">
+          <div className="rounded-[24px] bg-[#14180F] border border-[#2C361B] p-4 space-y-3">
             <div className="text-xs uppercase tracking-widest text-[#D4EC8A] font-medium">Push-up Max Test</div>
             <p className="text-xs text-white/55">
-              Log your clean max reps. Daily sets automatically use 50% of this max.
+              Log clean max reps. Daily sets automatically use 50% of the latest max.
             </p>
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                placeholder="Clean max reps"
-                value={maxInput}
-                onChange={(e) => setMaxInput(e.target.value)}
-                className="flex-1 bg-white/[0.05] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#B4D654]"
-              />
+            <div className={mode === 'team' ? 'grid grid-cols-2 gap-2.5' : 'flex items-center gap-2'}>
+              <div className={mode === 'team' ? '' : 'flex-1'}>
+                {mode === 'team' && (
+                  <label className="text-[11px] text-white/45 block mb-1">{myName} max</label>
+                )}
+                <input
+                  type="number"
+                  min={1}
+                  placeholder={mode === 'team' ? 'Clean max' : 'Clean max reps'}
+                  value={maxInput}
+                  onChange={(e) => setMaxInput(e.target.value)}
+                  className="w-full bg-white/[0.05] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#B4D654]"
+                />
+              </div>
+
+              {mode === 'team' && (
+                <div>
+                  <label className="text-[11px] text-white/45 block mb-1">{partnerName} max</label>
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="Clean max"
+                    value={partnerMaxInput}
+                    onChange={(e) => setPartnerMaxInput(e.target.value)}
+                    className="w-full bg-white/[0.05] border border-white/15 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-[#B4D654]"
+                  />
+                </div>
+              )}
+
+              {mode === 'solo' && (
+                <button
+                  onClick={() => {
+                    const val = Number(maxInput)
+                    if (val > 0) store.logPushupMax(dateKey, val)
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#B4D654] text-[#141714] text-xs font-semibold"
+                >
+                  Save
+                </button>
+              )}
+            </div>
+
+            {mode === 'team' && (
               <button
                 onClick={() => {
                   const val = Number(maxInput)
                   if (val > 0) store.logPushupMax(dateKey, val)
+                  const pVal = Number(partnerMaxInput)
+                  if (pVal > 0) store.logPartnerPushupMax(dateKey, pVal)
                 }}
-                className="px-4 py-2 rounded-xl bg-[#B4D654] text-[#141714] text-xs font-semibold"
+                className="w-full py-2 rounded-xl bg-[#B4D654] text-[#141714] text-xs font-semibold"
               >
-                Save
+                Save both max tests
               </button>
-            </div>
-            {existingMax && (
-              <div className="text-xs text-[#D4EC8A]">
-                Logged: {existingMax} reps · daily target: {Math.max(1, Math.round(existingMax * 0.5))}
+            )}
+
+            {(existingMax || (mode === 'team' && existingPartnerMax)) && (
+              <div className="text-xs text-[#D4EC8A] space-y-0.5">
+                {existingMax && (
+                  <div>
+                    {mode === 'team' ? `${myName}: ` : 'Logged: '}
+                    {existingMax} reps · target: {Math.max(1, Math.round(existingMax * 0.5))}
+                  </div>
+                )}
+                {mode === 'team' && existingPartnerMax && (
+                  <div>
+                    {partnerName}: {existingPartnerMax} reps · target: {Math.max(1, Math.round(existingPartnerMax * 0.5))}
+                  </div>
+                )}
               </div>
             )}
           </div>

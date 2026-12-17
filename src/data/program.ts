@@ -173,6 +173,14 @@ function muayThaiDay(
 ): DaySession {
   const roundsCount = opts.isDeload ? 4 : 5
   const pushupSets = opts.isDeload ? 3 : 4
+  const shortDrill1 = drill1.split(':')[0].trim()
+  const roundFocuses = [
+    `R1: ${shortDrill1} — slow & clean form`,
+    `R2: Combo — ${drill2}`,
+    `R3: Mix 1-2 + ${shortDrill1}`,
+    `R4: Crisp pace — ${drill2}`,
+    `R5: Flow — ${shortDrill1} & ${drill2}`,
+  ].slice(0, roundsCount)
 
   const drillCfg = (label: string): Pick<SessionTask, 'solo' | 'team'> => ({
     solo: {
@@ -195,7 +203,7 @@ function muayThaiDay(
     warmup(6),
     {
       id: PLACEHOLDER_ID,
-      label: `Drill 1: ${drill1.split(':')[0]}`,
+      label: `Drill 1: ${shortDrill1}`,
       checklistGroup: 'main',
       description: `${drill1}. 5:00 — start slow for clean mechanics, then normal speed.`,
       ...drillCfg('Drill 1'),
@@ -209,19 +217,21 @@ function muayThaiDay(
     },
     {
       id: PLACEHOLDER_ID,
-      label: `Rounds (${roundsCount} × 2:00)`,
+      label: `Rounds (${roundsCount} × 2:00): ${drill2}`,
       checklistGroup: 'main',
-      description: `${roundsCount} × 2:00 work / 1:00 rest using today's two drills and combos (${drill2}).`,
+      description: `${roundsCount} × 2:00 work / 1:00 rest mixing ${shortDrill1} and ${drill2} (shadow or bag; no contact without pads).`,
       solo: {
         workSec: 2 * 60,
         restSec: 60,
         rounds: roundsCount,
+        roundLabels: roundFocuses,
         label: `Shadow or bag — ${roundsCount} × 2:00 / 1:00 rest (keep kicks controlled)`,
       },
       team: {
         workSec: 2 * 60,
         restSec: 60,
         rounds: roundsCount,
+        roundLabels: roundFocuses,
         label: `Partner calls & strikes — swap every 1:00 (no contact without proper pads)`,
         swapEverySec: 60,
         roles: ['striking', 'calling'],
@@ -422,6 +432,11 @@ const STRENGTH_B_P3: StrengthExerciseSpec[] = [
 // --- Ramadan Block Helper ---
 
 function ramadanMuayThaiDay(dayNumber: number, dayName: 'Mon' | 'Wed' | 'Fri', focus: string): DaySession {
+  const ramadanRounds = [
+    `R1: Controlled ${focus} basics`,
+    `R2: Smooth combo flow (${focus})`,
+    `R3: Light defence & rhythm (${focus})`,
+  ]
   const rawTasks: SessionTask[] = [
     warmup(5),
     {
@@ -441,14 +456,21 @@ function ramadanMuayThaiDay(dayNumber: number, dayName: 'Mon' | 'Wed' | 'Fri', f
     },
     {
       id: PLACEHOLDER_ID,
-      label: 'Rounds (3 × 2:00)',
+      label: `Rounds (3 × 2:00): ${focus}`,
       checklistGroup: 'main',
-      description: '3 rounds × 2:00 work / 1:00 rest (8:00 total). Stop if dizzy, faint, or a headache starts.',
-      solo: { workSec: 2 * 60, restSec: 60, rounds: 3, label: '3 × 2:00 / 1:00 rest' },
+      description: `3 rounds × 2:00 work / 1:00 rest focusing on ${focus}. Stop if dizzy, faint, or a headache starts.`,
+      solo: {
+        workSec: 2 * 60,
+        restSec: 60,
+        rounds: 3,
+        roundLabels: ramadanRounds,
+        label: '3 × 2:00 / 1:00 rest',
+      },
       team: {
         workSec: 2 * 60,
         restSec: 60,
         rounds: 3,
+        roundLabels: ramadanRounds,
         label: 'Swap caller/striker every 1:00',
         swapEverySec: 60,
         roles: ['striking', 'calling'],
