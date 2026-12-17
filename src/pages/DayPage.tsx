@@ -67,14 +67,14 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
     setMode(m)
     try {
       localStorage.setItem('hitoff_mode', m)
-    } catch {}
+    } catch { }
   }
 
   const handleSelectStartsFirst = (who: 'me' | 'partner') => {
     setStartsFirst(who)
     try {
       localStorage.setItem('hitoff_starts_first', who)
-    } catch {}
+    } catch { }
   }
 
   const week = PROGRAM.find((w) => w.weekNumber === Number(weekNumber))
@@ -279,9 +279,8 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
                   <button
                     key={m}
                     onClick={() => handleSelectMode(m)}
-                    className={`flex-1 rounded-full py-1.5 text-xs font-medium transition-all ${
-                      mode === m ? 'bg-[#141714] text-white shadow-sm' : 'text-[#141714]/55'
-                    }`}
+                    className={`flex-1 rounded-full py-1.5 text-xs font-medium transition-all ${mode === m ? 'bg-[#141714] text-white shadow-sm' : 'text-[#141714]/55'
+                      }`}
                   >
                     {m === 'solo' ? 'Solo' : 'Team'}
                   </button>
@@ -303,17 +302,15 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
                 <div className="pill-toggle-light rounded-full flex p-0.5">
                   <button
                     onClick={() => handleSelectStartsFirst('me')}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
-                      startsFirst === 'me' ? 'bg-[#141714] text-white' : 'text-[#141714]/55'
-                    }`}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${startsFirst === 'me' ? 'bg-[#141714] text-white' : 'text-[#141714]/55'
+                      }`}
                   >
                     {myName} first
                   </button>
                   <button
                     onClick={() => handleSelectStartsFirst('partner')}
-                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
-                      startsFirst === 'partner' ? 'bg-[#141714] text-white' : 'text-[#141714]/55'
-                    }`}
+                    className={`rounded-full px-3 py-1 text-[11px] font-medium transition-all ${startsFirst === 'partner' ? 'bg-[#141714] text-white' : 'text-[#141714]/55'
+                      }`}
                   >
                     {partnerName} first
                   </button>
@@ -351,16 +348,14 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
                 <button
                   key={key}
                   onClick={() => toggleGroup(key)}
-                  className={`py-2.5 px-3 rounded-2xl text-xs font-medium border transition-all flex items-center justify-center gap-2 ${
-                    st.allDone
-                      ? 'bg-[#14180F] border-[#B4D654]/40 text-[#D4EC8A]'
-                      : 'bg-white/[0.04] border-white/[0.08] text-white/65 hover:text-white'
-                  }`}
+                  className={`py-2.5 px-3 rounded-2xl text-xs font-medium border transition-all flex items-center justify-center gap-2 ${st.allDone
+                    ? 'bg-[#14180F] border-[#B4D654]/40 text-[#D4EC8A]'
+                    : 'bg-white/[0.04] border-white/[0.08] text-white/65 hover:text-white'
+                    }`}
                 >
                   <span
-                    className={`w-2 h-2 rounded-full ${
-                      st.allDone ? 'bg-[#B4D654]' : 'bg-white/25'
-                    }`}
+                    className={`w-2 h-2 rounded-full ${st.allDone ? 'bg-[#B4D654]' : 'bg-white/25'
+                      }`}
                   />
                   <span className="truncate">{label}</span>
                 </button>
@@ -404,11 +399,10 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
               onClick={() =>
                 store.setDayOverride(week.weekNumber, rawDay.id, override === 'bad_day' ? null : 'bad_day')
               }
-              className={`flex-1 rounded-2xl px-3.5 py-2.5 text-xs font-medium border transition-all ${
-                override === 'bad_day'
-                  ? 'bg-amber-500/15 border-amber-400/45 text-amber-200'
-                  : 'bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white'
-              }`}
+              className={`flex-1 rounded-2xl px-3.5 py-2.5 text-xs font-medium border transition-all ${override === 'bad_day'
+                ? 'bg-amber-500/15 border-amber-400/45 text-amber-200'
+                : 'bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white'
+                }`}
               title="1 set of push-ups + 2 min wide sit — keeps your streak"
             >
               {override === 'bad_day' ? 'Bad day active · keeps streak' : 'Bad day (1 set + 2m wide sit)'}
@@ -419,11 +413,10 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
                 onClick={() =>
                   store.setDayOverride(week.weekNumber, rawDay.id, override === 'very_light' ? null : 'very_light')
                 }
-                className={`rounded-2xl px-3.5 py-2.5 text-xs font-medium border transition-all ${
-                  override === 'very_light'
-                    ? 'bg-[#14180F] border-[#B4D654]/45 text-[#D4EC8A]'
-                    : 'bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white'
-                }`}
+                className={`rounded-2xl px-3.5 py-2.5 text-xs font-medium border transition-all ${override === 'very_light'
+                  ? 'bg-[#14180F] border-[#B4D654]/45 text-[#D4EC8A]'
+                  : 'bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white'
+                  }`}
               >
                 {override === 'very_light' ? 'Restore day' : 'Very light'}
               </button>
@@ -467,13 +460,12 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
             return (
               <div
                 key={task.id}
-                className={`relative overflow-hidden rounded-[24px] p-4 transition-all ${
-                  mine
-                    ? 'bg-[#14180F] border border-[#2C361B]'
-                    : skipped
+                className={`relative overflow-hidden rounded-[24px] p-4 transition-all ${mine
+                  ? 'bg-[#14180F] border border-[#2C361B]'
+                  : skipped
                     ? 'bg-white/[0.02] border border-white/[0.05] opacity-55'
                     : 'bg-white/[0.04] border border-white/[0.08]'
-                }`}
+                  }`}
               >
                 {mine && (
                   <div
@@ -489,11 +481,10 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
                   <button
                     onClick={handleToggleCompletion}
                     aria-label={mine ? 'Mark incomplete' : 'Mark complete'}
-                    className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-0.5 text-xs transition-colors ${
-                      mine
-                        ? 'bg-[#B4D654] border-[#B4D654] text-[#141714] font-bold'
-                        : 'border-white/25 hover:border-white/50'
-                    }`}
+                    className={`w-6 h-6 rounded-full border flex items-center justify-center shrink-0 mt-0.5 text-xs transition-colors ${mine
+                      ? 'bg-[#B4D654] border-[#B4D654] text-[#141714] font-bold'
+                      : 'border-white/25 hover:border-white/50'
+                      }`}
                   >
                     {mine && '✓'}
                   </button>

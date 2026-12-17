@@ -211,21 +211,26 @@ export function Stats() {
               return (
                 <div
                   key={b.id}
-                  className={`rounded-[22px] p-3.5 flex flex-col items-center text-center gap-1.5 border transition-all ${
+                  className={`rounded-[22px] p-3 flex flex-col items-center text-center gap-1.5 border transition-all ${
                     earned
-                      ? 'bg-[#14180F] border-[#2C361B]'
-                      : 'bg-white/[0.025] border-white/[0.06] opacity-40'
+                      ? 'bg-white/[0.045] border-white/[0.12]'
+                      : 'bg-white/[0.02] border-white/[0.05]'
                   }`}
                 >
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold ${
-                      earned ? 'bg-[#B4D654] text-[#141714]' : 'bg-white/10 text-white/45'
-                    }`}
-                  >
-                    {earned ? '✓' : '·'}
+                  <div className="w-16 h-16 flex items-center justify-center">
+                    <img
+                      src={b.imageUrl}
+                      alt={b.title}
+                      loading="lazy"
+                      className={`w-full h-full object-contain transition-all ${
+                        earned ? '' : 'grayscale opacity-30'
+                      }`}
+                    />
                   </div>
-                  <div className="text-xs font-medium text-white leading-tight">{b.title}</div>
-                  <div className="text-white/40 text-[10px] leading-snug">{b.description}</div>
+                  <div className={`text-[11px] font-medium leading-tight ${earned ? 'text-white' : 'text-white/40'}`}>
+                    {b.title}
+                  </div>
+                  <div className="text-white/35 text-[9.5px] leading-snug">{b.description}</div>
                 </div>
               )
             })}
