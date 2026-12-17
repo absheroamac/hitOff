@@ -1,4 +1,3 @@
-import { PROGRAM } from './program'
 import type { Completion } from '../lib/useCompletions'
 import { weekProgress } from '../lib/progress'
 import { streakDays, modeCounts } from '../lib/gamify'
@@ -14,6 +13,7 @@ export interface Badge {
 const phase1Weeks = [1, 2, 3, 4]
 const phase2Weeks = [5, 6, 7, 8]
 const phase3Weeks = [9, 10, 11, 12]
+const allMainWeeks = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 export const BADGES: Badge[] = [
   {
@@ -91,6 +91,6 @@ export const BADGES: Badge[] = [
     emoji: '🏆',
     title: 'Fight Ready',
     description: 'Complete the full 12-week program',
-    check: (c, u) => phase3Weeks.every((w) => weekProgress(w, c, u) >= 1) && PROGRAM.every((w) => weekProgress(w.weekNumber, c, u) >= 1),
+    check: (c, u) => phase3Weeks.every((w) => weekProgress(w, c, u) >= 1) && allMainWeeks.every((w) => weekProgress(w, c, u) >= 1),
   },
 ]

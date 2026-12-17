@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import { useCompletions } from '../lib/useCompletions'
 import { useProfiles } from '../lib/useProfiles'
-import { useTrainingStore } from '../lib/useTrainingStore'
+import { useTrainingStore, dayKey } from '../lib/useTrainingStore'
+import { buildSchedule } from '../lib/schedule'
 import { xpFor, levelFor, streakDays, modeCounts } from '../lib/gamify'
 import { BADGES } from '../data/badges'
 import { PROGRESSION_NOTE } from '../data/program'
@@ -22,6 +23,10 @@ export function Stats() {
 
   if (!user) return null
   const mine = modeCounts(completions, user.id)
+  const calendarSlots = buildSchedule(store.settings.ramadanStartDate, store.settings.eidDate)
+  const badDayDates = calendarSlots
+    .filter((s) => store.dayOverrides[dayKey(s.week.weekNumber, s.day.id)] === 'bad_day')
+    .map((s) => s.dateStr)
   const activeId = selectedId ?? user.id
   const activePerson = people.find((p) => p.id === activeId) ?? people[0]
   const earnedCount = BADGES.filter((b) => activePerson && b.check(completions, activePerson.id)).length
@@ -171,7 +176,7 @@ export function Stats() {
                     </div>
                   </div>
                   <div className="text-[#D4EC8A] text-sm font-light tabular-nums">
-                    {streakDays(completions, p.id)}d
+                    {streakDays(completions, p.id, isMe ? badDayDates : [])}d
                   </div>
                 </div>
               )

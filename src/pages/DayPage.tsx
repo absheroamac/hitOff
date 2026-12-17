@@ -35,6 +35,10 @@ function fmtConfig(cfg: TimerConfig) {
 
 export function DayPage() {
   const { weekNumber, dayId } = useParams()
+  return <DayPageInner key={`${weekNumber ?? ''}:${dayId ?? ''}`} weekNumber={weekNumber} dayId={dayId} />
+}
+
+function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: string }) {
   const navigate = useNavigate()
   const { user } = useAuth()
   const profiles = useProfiles()

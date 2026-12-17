@@ -271,9 +271,15 @@ export function getVisualGuideForTask(label: string, description: string): Visua
     return VISUAL_GUIDES.muay_thai_rounds
   }
 
-  // 6. Muay Thai Close-Range (Knees & Elbows) — check before kicks/punches
-  if (text.includes('knee') || text.includes('elbow')) {
-    return VISUAL_GUIDES.muay_thai_knees_elbows
+  // 6. Muay Thai Hooks & Uppercuts (check label first so words like "elbow level" or "knee dip" in descriptions don't misroute!)
+  if (
+    l.includes('lead hook') ||
+    l.includes('rear hook') ||
+    l.includes('hook variations') ||
+    l.includes('uppercut') ||
+    l.includes('strike chains')
+  ) {
+    return VISUAL_GUIDES.muay_thai_hooks_uppercuts
   }
 
   // 7. Muay Thai Defence & Angles
@@ -286,17 +292,24 @@ export function getVisualGuideForTask(label: string, description: string): Visua
     text.includes('pull back') ||
     text.includes('pull,') ||
     text.includes('defend') ||
+    text.includes('defence') ||
+    text.includes('counter the kick') ||
     text.includes('angle') ||
     text.includes('step off')
   ) {
     return VISUAL_GUIDES.muay_thai_defence
   }
 
-  // 8. Muay Thai Kicks & Teep
+  // 8. Muay Thai Close-Range (Knees & Elbows)
+  if (text.includes('knee') || text.includes('elbow')) {
+    return VISUAL_GUIDES.muay_thai_knees_elbows
+  }
+
+  // 9. Muay Thai Kicks & Teep
   if (text.includes('kick') || text.includes('roundhouse') || text.includes('teep') || text.includes('switch')) {
     return VISUAL_GUIDES.muay_thai_kicks
   }
 
-  // 9. Muay Thai Hooks, Uppercuts & Chains
+  // 10. Muay Thai Combos & Free Flow fallback
   return VISUAL_GUIDES.muay_thai_hooks_uppercuts
 }

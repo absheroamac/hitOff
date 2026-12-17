@@ -52,7 +52,7 @@ export function buildSchedule(
   ramadanStartDate = DEFAULT_RAMADAN_START,
   eidDate = DEFAULT_EID_DATE,
 ): CalendarSlot[] {
-  const ramadanStartOffset = Math.max(49, Math.min(84, diffDays(PLAN_START_DATE, ramadanStartDate)))
+  const ramadanStartOffset = Math.max(42, Math.min(63, diffDays(PLAN_START_DATE, ramadanStartDate)))
   const ramadanEndOffset = ramadanStartOffset + 35
 
   const weeks1to7 = PROGRAM.filter((w) => w.weekNumber >= 1 && w.weekNumber <= 7)

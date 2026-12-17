@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import { useCompletions } from '../lib/useCompletions'
-import { useTrainingStore } from '../lib/useTrainingStore'
-import { DEFAULT_EID_DATE, DEFAULT_RAMADAN_START } from '../lib/schedule'
+import { useTrainingStore, dayKey } from '../lib/useTrainingStore'
+import { buildSchedule, DEFAULT_EID_DATE, DEFAULT_RAMADAN_START } from '../lib/schedule'
 import { xpFor, levelFor, streakDays } from '../lib/gamify'
 import { SAFETY_NOTE } from '../data/program'
 
@@ -14,6 +14,10 @@ export function Profile() {
 
   if (!user) return null
   const xp = xpFor(completions, user.id)
+  const calendarSlots = buildSchedule(store.settings.ramadanStartDate, store.settings.eidDate)
+  const badDayDates = calendarSlots
+    .filter((s) => store.dayOverrides[dayKey(s.week.weekNumber, s.day.id)] === 'bad_day')
+    .map((s) => s.dateStr)
   const displayName = user.user_metadata?.display_name ?? 'Fighter'
   const initials = displayName.slice(0, 2).toUpperCase()
 
@@ -55,7 +59,7 @@ export function Profile() {
               </div>
               <div>
                 <div className="text-2xl font-extralight text-[#6F8E16] tabular-nums">
-                  {streakDays(completions, user.id)}d
+                  {streakDays(completions, user.id, badDayDates)}d
                 </div>
                 <div className="text-[11px] text-[#8E928C]">Streak</div>
               </div>
