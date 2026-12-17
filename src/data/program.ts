@@ -580,7 +580,7 @@ export const PROGRAM: Week[] = [
         1,
         'Mon',
         'Hands: Lead Hook (3) & 1-2-3',
-        'Lead hook (3): turn the lead foot and hip, elbow level with fist',
+        'Lead hook (3): lead-hand punch (left hand if orthodox) — pivot lead foot and hip, keep elbow level with fist at chin height',
         '1-2-3',
         { isPushupTest: true },
       ),

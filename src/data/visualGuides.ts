@@ -89,7 +89,7 @@ export const VISUAL_GUIDES: Record<string, VisualGuide> = {
   pushups_guide: {
     id: 'pushups_guide',
     title: 'Push-ups — 50% Max Sets & Progressions',
-    imageUrl: '/guides/conditioning_circuit.jpg',
+    imageUrl: '/guides/pushups.jpg',
     keyFocus: 'Body in one rigid line from heels to crown, elbows angled ~45° to ribs.',
     cues: [
       'Brace abs and glutes before lowering so hips never sag',
@@ -129,9 +129,9 @@ export const VISUAL_GUIDES: Record<string, VisualGuide> = {
     steps: [
       {
         stepNumber: 1,
-        label: 'Lead & Rear Hooks (3, 4)',
+        label: 'Lead & Rear Hooks (3, 4) — Hand Punch',
         imageUrl: '/guides/muay_thai_hooks_defence.jpg',
-        cue: 'Pivot lead foot and rotate hip; keep elbow level with fist and opposite hand glued to jaw.',
+        cue: 'Punch with your lead hand (left if orthodox) at chin height; pivot lead foot and hip with elbow level to fist.',
       },
       {
         stepNumber: 2,
