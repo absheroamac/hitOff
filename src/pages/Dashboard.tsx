@@ -4,14 +4,15 @@ import { useCompletions } from '../lib/useCompletions'
 import { useAuth } from '../lib/AuthContext'
 import { streakDays } from '../lib/gamify'
 import { useTrainingStore, dayKey } from '../lib/useTrainingStore'
-import { buildSchedule, formatShortDate, getSlotForDate, toLocalDateStr } from '../lib/schedule'
+import { buildSchedule, formatShortDate, getDueSlot, getSlotForDate, toLocalDateStr, type CalendarSlot } from '../lib/schedule'
+import { VERY_LIGHT_FALLBACK } from '../data/program'
 import { computeBodyRecovery } from '../lib/bodyRecovery'
 import { BrandLogo } from '../components/BrandLogo'
 import { BodyFigureSvg, BodyHeatmapModal } from '../components/BodyHeatmap'
 
 export function Dashboard() {
   const { user } = useAuth()
-  const { completions } = useCompletions()
+  const { completions, loading } = useCompletions()
   const store = useTrainingStore()
   const [bodyExpanded, setBodyExpanded] = useState(false)
 
@@ -31,24 +32,35 @@ export function Dashboard() {
 
   const streak = streakDays(completions, user.id, badDayDates)
 
-  const todayOverride = store.dayOverrides[dayKey(todaySlot.week.weekNumber, todaySlot.day.id)]
-  const todayMinutes = todayOverride === 'very_light' ? 10 : todaySlot.day.totalMinutes
-  const todayLevel = todayOverride === 'very_light' ? 'Very light' : todaySlot.day.level
-  const todayDoneTasks = todaySlot.day.tasks.filter((t) =>
-    completions.some(
-      (c) =>
-        c.week_number === todaySlot.week.weekNumber &&
-        c.day_id === todaySlot.day.id &&
-        c.task_id === t.id &&
-        c.user_id === user.id,
-    ),
-  ).length
+  const overrideOf = (s: CalendarSlot) => store.dayOverrides[dayKey(s.week.weekNumber, s.day.id)]
+  const tasksOf = (s: CalendarSlot) => (overrideOf(s) === 'very_light' ? VERY_LIGHT_FALLBACK.tasks : s.day.tasks)
+  const ticksOf = (s: CalendarSlot) => {
+    const ids = new Set(tasksOf(s).map((t) => t.id))
+    return completions.filter(
+      (c) => c.user_id === user.id && c.week_number === s.week.weekNumber && c.day_id === s.day.id && ids.has(c.task_id),
+    )
+  }
+  // A missed session waits here until it's finished.
+  const session = loading
+    ? todaySlot
+    : getDueSlot(
+        calendarSlots,
+        today,
+        (s) => overrideOf(s) === 'bad_day' || ticksOf(s).length >= tasksOf(s).length,
+        (s) => ticksOf(s).some((c) => toLocalDateStr(new Date(c.completed_at)) === today),
+      )
+  const waitingSince = planStatus === 'active' && session.dateStr < today ? session.dateStr : null
+
+  const sessionOverride = overrideOf(session)
+  const todayMinutes = sessionOverride === 'very_light' ? 10 : session.day.totalMinutes
+  const todayLevel = sessionOverride === 'very_light' ? 'Very light' : session.day.level
+  const todayDoneTasks = ticksOf(session).length
 
   const bodyRegions = computeBodyRecovery(
     completions,
     user.id,
-    todaySlot.day.type,
-    todaySlot.day.title,
+    session.day.type,
+    session.day.title,
     store.dayOverrides,
   )
   const avgRecoveryPct = Math.round(
@@ -106,7 +118,7 @@ export function Dashboard() {
       label: 'min today',
       dots: intensityLevel,
       accent: false,
-      to: `/week/${todaySlot.week.weekNumber}/day/${todaySlot.day.id}`,
+      to: `/week/${session.week.weekNumber}/day/${session.day.id}`,
     },
     {
       value: store.dailyPushupTarget !== null ? String(store.dailyPushupTarget) : '—',
@@ -259,7 +271,7 @@ export function Dashboard() {
 
               {/* Clean Start Today CTA */}
               <Link
-                to={`/week/${todaySlot.week.weekNumber}/day/${todaySlot.day.id}`}
+                to={`/week/${session.week.weekNumber}/day/${session.day.id}`}
                 aria-label="Start today's session"
                 className="flex flex-col items-end justify-between gap-3 shrink-0 group"
               >
@@ -307,7 +319,7 @@ export function Dashboard() {
           <div className="flex gap-3.5 overflow-x-auto pb-3 -mx-5 px-5">
             {/* Card 1: PRIMARY HERO — Today's Session (Vibrant Olive-Lime) */}
             <Link
-              to={`/week/${todaySlot.week.weekNumber}/day/${todaySlot.day.id}`}
+              to={`/week/${session.week.weekNumber}/day/${session.day.id}`}
               className="relative overflow-hidden rounded-[26px] p-4 w-[184px] h-[224px] shrink-0 flex flex-col justify-between bg-[#14180F] border border-[#3B4C20] shadow-[0_12px_30px_rgba(163,198,57,0.12)] active:scale-[0.98] transition-transform"
             >
               <svg className="absolute inset-x-0 bottom-0 w-full h-[155px] pointer-events-none" viewBox="0 0 180 160" fill="none">
@@ -332,7 +344,7 @@ export function Dashboard() {
                 <div>
                   <div className="text-[15px] font-medium text-white leading-snug">Today’s Session</div>
                   <div className="text-[13px] text-white/55 mt-0.5 tabular-nums">
-                    {todayDoneTasks}/{todaySlot.day.tasks.length}
+                    {todayDoneTasks}/{tasksOf(session).length}
                   </div>
                 </div>
                 <span className="w-8 h-8 rounded-full bg-[#B4D654] text-[#141714] font-semibold flex items-center justify-center text-xs shrink-0">
@@ -345,8 +357,11 @@ export function Dashboard() {
                   {todayLevel} · {todayMinutes}m
                 </div>
                 <div className="text-xs text-white/90 font-normal line-clamp-2 leading-relaxed">
-                  {todaySlot.day.title}
+                  {session.day.title}
                 </div>
+                {waitingSince && todayDoneTasks < tasksOf(session).length && (
+                  <div className="text-[11px] text-white/55 mt-1">Waiting since {formatShortDate(waitingSince)}</div>
+                )}
               </div>
             </Link>
 

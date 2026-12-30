@@ -116,3 +116,27 @@ export function getSlotForWeekDay(
   return slots.find((s) => s.week.weekNumber === weekNumber && s.day.id === dayId)
 }
 
+
+export const isRestSlot = (s: CalendarSlot) => s.day.type === 'rest' || s.day.tasks.length === 0
+
+/**
+ * The session to do today. A missed one waits until it's finished, and once you finish one it
+ * stays for the rest of that day. Rest days stay rest, and nothing is carried into or out of
+ * Ramadan, which has its own gentler plan.
+ */
+export function getDueSlot(
+  slots: CalendarSlot[],
+  today: string,
+  finished: (s: CalendarSlot) => boolean,
+  finishedToday: (s: CalendarSlot) => boolean,
+): CalendarSlot {
+  const at = diffDays(PLAN_START_DATE, today)
+  const slot = slots[Math.max(0, Math.min(slots.length - 1, at))]
+  if (at < 0 || at >= slots.length || isRestSlot(slot)) return slot
+
+  const first = slots.findIndex((s) => s.week.isRamadan)
+  const last = slots.reduce((found, s, i) => (s.week.isRamadan ? i : found), -1)
+  const from = at < first ? 0 : at <= last ? first : last + 1
+  const due = slots.slice(from, at + 1).filter((s) => !isRestSlot(s))
+  return due.find((s) => finished(s) && finishedToday(s)) ?? due.find((s) => !finished(s)) ?? slot
+}
