@@ -15,7 +15,7 @@ export const SAFETY_NOTE =
   'Stop for chest pain, fainting, sharp pain or a headache. Check gym-day headaches with a doctor. Keep floor and clothes clean and cover sore skin (psoriasis).'
 
 export const PROGRESSION_NOTE =
-  'When you reach the top reps on every set, add books to your backpack, slow the lowering, or move to the harder version.'
+  'When you reach the top reps on every set, slow the lowering, add a pause, or move to the harder version.'
 
 // --- Shared Session Blocks ---
 
@@ -210,10 +210,10 @@ function strengthDay(
   exercises: StrengthExerciseSpec[],
   opts: { sets?: number; isRamadan?: boolean } = {},
 ): DaySession {
-  const sets = opts.sets ?? 3
+  const sets = opts.sets ?? 2
   const isRamadan = opts.isRamadan ?? false
   const warmupMin = isRamadan ? 5 : 6
-  const totalMinutes = isRamadan ? 27 : 40
+  const totalMinutes = isRamadan ? 18 : 20
 
   const exerciseTasks: SessionTask[] = exercises.map((ex) => ({
     id: PLACEHOLDER_ID,
@@ -328,44 +328,38 @@ const sundayVeryLight = (isWeek12 = false): DaySession => ({
 // --- Strength Exercise Blocks by Phase ---
 
 const STRENGTH_A_P1: StrengthExerciseSpec[] = [
-  { name: 'Push-ups (knees or hands on table if needed)', target: '8–15 reps', isPushup: true },
-  { name: 'Backpack squats', target: '10–20 reps' },
-  { name: 'Backpack rows', target: '10–15 reps' },
-  { name: 'Plank', target: '20–45 s' },
+  { name: 'Push-ups (knees if needed)', target: '8–15 reps', isPushup: true },
+  { name: 'Bodyweight squats', target: '12–20 reps' },
+  { name: 'Prone W raises', target: '8–15 reps' },
 ]
 
 const STRENGTH_B_P1: StrengthExerciseSpec[] = [
   { name: 'Pike push-ups', target: '5–12 reps', isPushup: true },
   { name: 'Split squats', target: '8–12 each leg', oneSided: true },
-  { name: 'Backpack Romanian deadlift', target: '10–15 reps' },
   { name: 'Glute bridges', target: '12–20 reps' },
 ]
 
 const STRENGTH_A_P2: StrengthExerciseSpec[] = [
   { name: 'Push-ups (3 s lowering)', target: '8–15 reps', isPushup: true },
-  { name: 'Heavier backpack squats (3 s lowering)', target: '10–20 reps' },
-  { name: 'Heavier backpack rows (1 s pause)', target: '10–15 reps' },
-  { name: 'Plank with shoulder taps', target: '20–45 s' },
+  { name: 'Squats (3 s lowering)', target: '12–20 reps' },
+  { name: 'Prone W raises (2 s hold)', target: '8–15 reps' },
 ]
 
 const STRENGTH_B_P2: StrengthExerciseSpec[] = [
   { name: 'Pike push-ups (3 s lowering)', target: '5–12 reps', isPushup: true },
-  { name: 'Split squats with backpack', target: '8–12 each leg', oneSided: true },
-  { name: 'Heavier Romanian deadlift', target: '10–15 reps' },
+  { name: 'Split squats (3 s lowering)', target: '8–12 each leg', oneSided: true },
   { name: 'Single-leg glute bridges', target: '8–15 each leg', oneSided: true },
 ]
 
 const STRENGTH_A_P3: StrengthExerciseSpec[] = [
-  { name: 'Feet-raised push-ups on a sturdy step', target: '6–15 reps', isPushup: true },
-  { name: 'Backpack squats (2 s pause at bottom)', target: '10–20 reps' },
-  { name: 'One-arm backpack rows', target: '8–15 each side', oneSided: true },
-  { name: 'Side plank', target: '20–40 s each side', oneSided: true },
+  { name: 'Close-grip push-ups', target: '6–15 reps', isPushup: true },
+  { name: 'Squats (2 s pause at bottom)', target: '12–20 reps' },
+  { name: 'Prone Y-T-W raises', target: '6–10 rounds' },
 ]
 
 const STRENGTH_B_P3: StrengthExerciseSpec[] = [
-  { name: 'Feet-raised pike push-ups', target: '4–10 reps', isPushup: true },
-  { name: 'Bulgarian split squats (rear foot on chair)', target: '6–12 each leg', oneSided: true },
-  { name: 'Single-leg Romanian deadlift with backpack', target: '8–12 each leg', oneSided: true },
+  { name: 'Pike push-ups (2 s pause at bottom)', target: '4–10 reps', isPushup: true },
+  { name: 'Reverse lunges (2 s pause)', target: '8–12 each leg', oneSided: true },
   { name: 'Single-leg glute bridges', target: '10–15 each leg', oneSided: true },
 ]
 

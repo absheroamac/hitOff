@@ -102,23 +102,22 @@ export const VISUAL_GUIDES: Record<string, VisualGuide> = {
     id: 'strength_squat_hinge',
     title: 'Home Strength — Squats, Split Squats & Hinges',
     imageUrl: '/guides/strength_home.jpg',
-    keyFocus: 'Stop with ~2 good reps left in the tank; load your backpack heavier when you hit top reps.',
+    keyFocus: 'Stop with ~2 good reps left in the tank; slow the lowering or add a pause when you hit top reps.',
     cues: [
-      'Backpack squats / split squats: keep torso tall and drive through whole foot',
-      'Backpack Romanian deadlift: push hips straight back with flat spine, feel hamstring tension',
+      'Squats / split squats / lunges: keep torso tall and drive through whole foot',
+      'Glute bridges: drive through your heels and squeeze at the top without arching your back',
       'One-side moves: complete both sides before taking your 60s rest',
     ],
   },
 
   strength_upper_core: {
     id: 'strength_upper_core',
-    title: 'Home Strength — Backpack Rows, Pike Push-ups & Plank',
+    title: 'Home Strength — Pike Push-ups & Prone Raises',
     imageUrl: '/guides/strength_home.jpg',
     keyFocus: 'Controlled lowering, full range, and braced midline throughout every set.',
     cues: [
-      'Backpack / one-arm rows: pull elbow toward hip and squeeze shoulder blade for 1s',
+      'Prone W / Y-T-W raises: lie face down, lift your arms and squeeze your shoulder blades for 1s',
       'Pike push-ups: hips high in an inverted V, lower crown of head forward of hands',
-      'Plank / side plank / shoulder taps: keep hips square without twisting',
     ],
   },
 
@@ -262,7 +261,7 @@ export function getVisualGuideForTask(label: string, description: string): Visua
   if (l.includes('squat') || l.includes('deadlift') || l.includes('glute bridge')) {
     return VISUAL_GUIDES.strength_squat_hinge
   }
-  if (l.includes('row') || l.includes('plank')) {
+  if (l.includes('prone')) {
     return VISUAL_GUIDES.strength_upper_core
   }
 
