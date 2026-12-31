@@ -106,7 +106,7 @@ export function RoundTimer({
     }
 
     if (phase === 'work') {
-      if (restSec > 0) {
+      if (restSec > 0 && round < totalRounds) {
         playRestSound()
         setPhase('rest')
         setRemaining(restSec)
@@ -116,7 +116,7 @@ export function RoundTimer({
     } else if (phase === 'rest') {
       advanceRound()
     }
-  }, [phase, segments, segmentIndex, restSec, advanceRound])
+  }, [phase, segments, segmentIndex, restSec, round, totalRounds, advanceRound])
 
   useEffect(() => {
     if (!running) return
