@@ -45,69 +45,25 @@ const warmup = (minutes: 5 | 6 = 6): SessionTask => {
   }
 }
 
-const wideSit = (minutes: 8 | 10 | 12 = 10): SessionTask => {
-  if (minutes === 12) {
-    return {
-      id: PLACEHOLDER_ID,
-      label: 'Long wide sit (12:00)',
-      checklistGroup: 'widesit',
-      description: 'Same wide-sit moves with longer, gentler holds: butterfly, frog stretch, seated straddle hinge on folded towel, leg lifts, upright straddle, slow breathing.',
-      solo: {
-        workSec: 12 * 60,
-        restSec: 0,
-        rounds: 1,
-        label: 'Long wide sit — 12 min',
-        segments: [
-          { label: 'Butterfly, then frog stretch (2 gentle sets each)', sec: 240 },
-          { label: 'Seated straddle forward hinge on towel (3 sets)', sec: 180 },
-          { label: 'Straddle leg lifts (2 × 8/side), then upright hold (2 × 45s)', sec: 210 },
-          { label: 'Slow breathing & release', sec: 90 },
-        ],
-      },
-    }
-  }
-
-  if (minutes === 8) {
-    return {
-      id: PLACEHOLDER_ID,
-      label: 'Wide sit (8:00)',
-      checklistGroup: 'widesit',
-      description: 'Butterfly, frog stretch, seated straddle forward hinge (folded towel), straddle leg lifts, upright straddle hold, slow breathing.',
-      solo: {
-        workSec: 8 * 60,
-        restSec: 0,
-        rounds: 1,
-        label: 'Wide sit — 8 min',
-        segments: [
-          { label: 'Butterfly, then frog stretch (2 × 35s each)', sec: 140 },
-          { label: 'Seated straddle forward hinge on towel (2 × 45s)', sec: 90 },
-          { label: 'Straddle leg lifts (2 × 8/side), then upright hold (2 × 25s)', sec: 150 },
-          { label: 'Slow breathing & release', sec: 100 },
-        ],
-      },
-    }
-  }
-
-  return {
-    id: PLACEHOLDER_ID,
-    label: 'Wide sit (10:00)',
-    checklistGroup: 'widesit',
-    description:
-      'Butterfly (2×45s) → Frog stretch (2×45s) → Seated straddle forward hinge on folded towel (3×45s) → Straddle leg lifts (2×8 each side) → Upright straddle hold (2×30s) → Slow breathing.',
-    solo: {
-      workSec: 10 * 60,
-      restSec: 0,
-      rounds: 1,
-      label: 'Wide sit — 10 min',
-      segments: [
-        { label: 'Butterfly, then frog stretch (2 × 45s each)', sec: 180 },
-        { label: 'Seated straddle forward hinge on towel (3 × 45s)', sec: 180 },
-        { label: 'Straddle leg lifts (2 × 8/side), then upright hold (2 × 30s)', sec: 165 },
-        { label: 'Slow breathing & release', sec: 75 },
-      ],
-    },
-  }
-}
+const wideSit = (): SessionTask => ({
+  id: PLACEHOLDER_ID,
+  label: 'Wide sit (5:00)',
+  checklistGroup: 'widesit',
+  description:
+    'Butterfly (45s) → Frog stretch (45s) → Seated straddle forward hinge on folded towel (2×40s) → Straddle leg lifts (8 each side) → Upright straddle hold (30s) → Slow breathing.',
+  solo: {
+    workSec: 5 * 60,
+    restSec: 0,
+    rounds: 1,
+    label: 'Wide sit — 5 min',
+    segments: [
+      { label: 'Butterfly, then frog stretch (45s each)', sec: 90 },
+      { label: 'Seated straddle forward hinge on towel (2 × 40s)', sec: 90 },
+      { label: 'Straddle leg lifts (8/side), then upright hold (30s)', sec: 75 },
+      { label: 'Slow breathing & release', sec: 45 },
+    ],
+  },
+})
 
 const pushupsTask = (sets: number, isTest = false, isRamadan = false): SessionTask => {
   if (isTest) {
@@ -223,7 +179,7 @@ function muayThaiDay(
       },
     },
     pushupsTask(pushupSets, opts.isPushupTest),
-    wideSit(10),
+    wideSit(),
   ]
   const tasks: SessionTask[] = rawTasks.map((t, i) => ({ ...t, id: `t${i}` }))
 
@@ -233,7 +189,7 @@ function muayThaiDay(
     dayName,
     type: 'muay_thai',
     level: 'Hard',
-    totalMinutes: 45,
+    totalMinutes: 40,
     title,
     isPushupTest: opts.isPushupTest,
     tasks,
@@ -257,8 +213,7 @@ function strengthDay(
   const sets = opts.sets ?? 3
   const isRamadan = opts.isRamadan ?? false
   const warmupMin = isRamadan ? 5 : 6
-  const wideSitMin = isRamadan ? 8 : 10
-  const totalMinutes = isRamadan ? 30 : 45
+  const totalMinutes = isRamadan ? 27 : 40
 
   const exerciseTasks: SessionTask[] = exercises.map((ex) => ({
     id: PLACEHOLDER_ID,
@@ -281,7 +236,7 @@ function strengthDay(
     },
   }))
 
-  const tasks: SessionTask[] = [warmup(warmupMin), ...exerciseTasks, wideSit(wideSitMin)].map((t, i) => ({
+  const tasks: SessionTask[] = [warmup(warmupMin), ...exerciseTasks, wideSit()].map((t, i) => ({
     ...t,
     id: `t${i}`,
   }))
@@ -305,8 +260,8 @@ const saturdayLight = (): DaySession => ({
   dayName: 'Sat',
   type: 'light',
   level: 'Light',
-  totalMinutes: 30,
-  title: 'Light — Walk / Shadow + Long Wide Sit',
+  totalMinutes: 23,
+  title: 'Light — Walk / Shadow + Wide Sit',
   tasks: [
     {
       id: 't0',
@@ -322,7 +277,7 @@ const saturdayLight = (): DaySession => ({
       description: '2 easy sets (~3:00 total). Leave plenty of reps in the tank.',
       solo: { workSec: 30, restSec: 60, rounds: 2, label: '2 easy sets · 60s rest' },
     },
-    { ...wideSit(12), id: 't2' },
+    { ...wideSit(), id: 't2' },
   ],
 })
 
@@ -462,7 +417,7 @@ function ramadanMuayThaiDay(dayNumber: number, dayName: 'Mon' | 'Wed' | 'Fri', f
       },
     },
     pushupsTask(1, false, true),
-    wideSit(8),
+    wideSit(),
   ]
   const tasks: SessionTask[] = rawTasks.map((t, i) => ({ ...t, id: `t${i}` }))
 
@@ -472,7 +427,7 @@ function ramadanMuayThaiDay(dayNumber: number, dayName: 'Mon' | 'Wed' | 'Fri', f
     dayName,
     type: 'muay_thai',
     level: 'Medium',
-    totalMinutes: 30,
+    totalMinutes: 27,
     title: `Ramadan Muay Thai: ${focus}`,
     tasks,
   }
@@ -484,7 +439,7 @@ const ramadanSaturday = (): DaySession => ({
   dayName: 'Sat',
   type: 'light',
   level: 'Light',
-  totalMinutes: 15,
+  totalMinutes: 7,
   title: 'Ramadan Light — Wide Sit & Easy Push-ups',
   tasks: [
     {
@@ -496,10 +451,10 @@ const ramadanSaturday = (): DaySession => ({
     },
     {
       id: 't1',
-      label: 'Wide sit (13:00)',
+      label: 'Wide sit (5:00)',
       checklistGroup: 'widesit',
       description: 'Gentle wide sit flow — butterfly, frog, seated straddle, slow breathing.',
-      solo: { workSec: 13 * 60, restSec: 0, rounds: 1, label: '13 min gentle wide sit' },
+      solo: { workSec: 5 * 60, restSec: 0, rounds: 1, label: '5 min gentle wide sit' },
     },
   ],
 })
@@ -536,7 +491,7 @@ export const EID_REST_DAY: DaySession = {
       id: 't0',
       label: 'Eid rest & celebration',
       checklistGroup: 'main',
-      description: 'Rest day for Eid. Enjoy the day and resume 30-min sessions tomorrow.',
+      description: 'Rest day for Eid. Enjoy the day and resume training tomorrow.',
     },
   ],
 }

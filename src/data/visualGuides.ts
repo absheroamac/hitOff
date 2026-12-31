@@ -55,19 +55,19 @@ export const VISUAL_GUIDES: Record<string, VisualGuide> = {
     steps: [
       {
         stepNumber: 1,
-        label: 'Butterfly (2 × 45s)',
+        label: 'Butterfly (45s)',
         imageUrl: '/guides/wide_sit.jpg',
         cue: 'Soles together, tall spine, gently press knees toward the floor on each exhale.',
       },
       {
         stepNumber: 2,
-        label: 'Frog stretch (2 × 45s)',
+        label: 'Frog stretch (45s)',
         imageUrl: '/guides/wide_sit.jpg',
         cue: 'Knees wide, shins parallel, ease hips back gently without arching your lower back.',
       },
       {
         stepNumber: 3,
-        label: 'Seated straddle forward hinge (3 × 45s)',
+        label: 'Seated straddle forward hinge (2 × 40s)',
         imageUrl: '/guides/wide_sit.jpg',
         cue: 'Sit on a folded towel so your pelvis tips forward; hinge from the hips, not the waist.',
       },
@@ -75,7 +75,7 @@ export const VISUAL_GUIDES: Record<string, VisualGuide> = {
         stepNumber: 4,
         label: 'Straddle leg lifts & upright hold',
         imageUrl: '/guides/wide_sit.jpg',
-        cue: 'Lift each straight leg gently (2 × 8/side), then sit tall in wide straddle for 2 × 30s.',
+        cue: 'Lift each straight leg gently (8/side), then sit tall in wide straddle for 30s.',
       },
     ],
     keyFocus: 'Hinge from the pelvis on a folded towel and relax into each stretch on slow exhales.',
