@@ -4,8 +4,7 @@ import { useCompletions } from '../lib/useCompletions'
 import { useAuth } from '../lib/AuthContext'
 import { streakDays } from '../lib/gamify'
 import { useTrainingStore, dayKey } from '../lib/useTrainingStore'
-import { buildSchedule, formatShortDate, getDueSlot, getSlotForDate, toLocalDateStr, type CalendarSlot } from '../lib/schedule'
-import { VERY_LIGHT_FALLBACK } from '../data/program'
+import { buildSchedule, findDueSlot, formatShortDate, getSlotForDate, tasksForSlot, ticksForSlot, toLocalDateStr, type CalendarSlot } from '../lib/schedule'
 import { computeBodyRecovery } from '../lib/bodyRecovery'
 import { BrandLogo } from '../components/BrandLogo'
 import { BodyFigureSvg, BodyHeatmapModal } from '../components/BodyHeatmap'
@@ -33,28 +32,16 @@ export function Dashboard() {
   const streak = streakDays(completions, user.id, badDayDates)
 
   const overrideOf = (s: CalendarSlot) => store.dayOverrides[dayKey(s.week.weekNumber, s.day.id)]
-  const tasksOf = (s: CalendarSlot) => (overrideOf(s) === 'very_light' ? VERY_LIGHT_FALLBACK.tasks : s.day.tasks)
-  const ticksOf = (s: CalendarSlot) => {
-    const ids = new Set(tasksOf(s).map((t) => t.id))
-    return completions.filter(
-      (c) => c.user_id === user.id && c.week_number === s.week.weekNumber && c.day_id === s.day.id && ids.has(c.task_id),
-    )
-  }
+  const tasksOf = (s: CalendarSlot) => tasksForSlot(s, overrideOf(s))
   // A missed session waits here until it's finished.
   const session = loading
     ? todaySlot
-    : getDueSlot(
-        calendarSlots,
-        today,
-        (s) => overrideOf(s) === 'bad_day' || ticksOf(s).length >= tasksOf(s).length,
-        (s) => ticksOf(s).some((c) => toLocalDateStr(new Date(c.completed_at)) === today),
-      )
-  const waitingSince = planStatus === 'active' && session.dateStr < today ? session.dateStr : null
+    : findDueSlot(calendarSlots, today, completions, user.id, store.dayOverrides)
 
   const sessionOverride = overrideOf(session)
   const todayMinutes = sessionOverride === 'very_light' ? 10 : session.day.totalMinutes
   const todayLevel = sessionOverride === 'very_light' ? 'Very light' : session.day.level
-  const todayDoneTasks = ticksOf(session).length
+  const todayDoneTasks = ticksForSlot(session, completions, user.id, sessionOverride).length
 
   const bodyRegions = computeBodyRecovery(
     completions,
@@ -359,9 +346,6 @@ export function Dashboard() {
                 <div className="text-xs text-white/90 font-normal line-clamp-2 leading-relaxed">
                   {session.day.title}
                 </div>
-                {waitingSince && todayDoneTasks < tasksOf(session).length && (
-                  <div className="text-[11px] text-white/55 mt-1">Waiting since {formatShortDate(waitingSince)}</div>
-                )}
               </div>
             </Link>
 

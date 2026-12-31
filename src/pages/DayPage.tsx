@@ -6,7 +6,7 @@ import { useAuth } from '../lib/AuthContext'
 import { useProfiles } from '../lib/useProfiles'
 import { useSkipped } from '../lib/useSkipped'
 import { useTrainingStore } from '../lib/useTrainingStore'
-import { formatShortDate, getSlotForWeekDay, toLocalDateStr } from '../lib/schedule'
+import { buildSchedule, findDueSlot, formatShortDate, getSlotForWeekDay, toLocalDateStr } from '../lib/schedule'
 import { RoundTimer } from '../components/RoundTimer'
 import { VisualGuideAccordion } from '../components/VisualGuideAccordion'
 import { getVisualGuideForTask } from '../data/visualGuides'
@@ -42,7 +42,7 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
   const navigate = useNavigate()
   const { user } = useAuth()
   const profiles = useProfiles()
-  const { isDone, toggle, markDone, markAllDone, unmarkAllDone } = useCompletions()
+  const { completions, loading, isDone, toggle, markDone, markAllDone, unmarkAllDone } = useCompletions()
   const { isSkipped, skip, unskip, toggleSkip, skipRemaining, unskipAll } = useSkipped()
   const store = useTrainingStore()
 
@@ -92,7 +92,20 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
     return rawDay
   }, [rawDay, override, slot])
 
-  const dateKey = slot?.dateStr ?? toLocalDateStr(new Date())
+  const today = toLocalDateStr(new Date())
+  const dateKey = slot?.dateStr ?? today
+  // A missed session that's due now is shown under today's date.
+  const due =
+    user && !loading
+      ? findDueSlot(
+          buildSchedule(store.settings.ramadanStartDate, store.settings.eidDate),
+          today,
+          completions,
+          user.id,
+          store.dayOverrides,
+        )
+      : undefined
+  const isDue = !!slot && due?.week.weekNumber === slot.week.weekNumber && due.day.id === slot.day.id
   const existingMax = store.pushupMaxLogs.find((l) => l.date === dateKey)?.max
   const existingPartnerMax = store.partnerPushupMaxLogs.find((l) => l.date === dateKey)?.max
   const [maxInput, setMaxInput] = useState<string>(existingMax ? String(existingMax) : '')
@@ -192,7 +205,7 @@ function DayPageInner({ weekNumber, dayId }: { weekNumber?: string; dayId?: stri
             ← {week.label}
           </button>
           <span className="text-[14px] font-medium text-[#141714]">
-            {slot ? formatShortDate(slot.dateStr) : `Day ${day.dayNumber}`}
+            {slot ? formatShortDate(isDue ? today : slot.dateStr) : `Day ${day.dayNumber}`}
           </span>
           {doneCount < day.tasks.length ? (
             <button

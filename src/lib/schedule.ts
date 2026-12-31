@@ -1,5 +1,7 @@
-import { EID_REST_DAY, PROGRAM } from '../data/program'
+import { EID_REST_DAY, PROGRAM, VERY_LIGHT_FALLBACK } from '../data/program'
 import type { DaySession, Week } from '../data/types'
+import type { Completion } from './useCompletions'
+import { dayKey, type DayOverrideMode } from './useTrainingStore'
 
 export const PLAN_START_DATE = '2026-12-21'
 export const DEFAULT_RAMADAN_START = '2027-02-08'
@@ -139,4 +141,37 @@ export function getDueSlot(
   const from = at < first ? 0 : at <= last ? first : last + 1
   const due = slots.slice(from, at + 1).filter((s) => !isRestSlot(s))
   return due.find((s) => finished(s) && finishedToday(s)) ?? due.find((s) => !finished(s)) ?? slot
+}
+
+export const tasksForSlot = (s: CalendarSlot, override?: DayOverrideMode | null) =>
+  override === 'very_light' ? VERY_LIGHT_FALLBACK.tasks : s.day.tasks
+
+export function ticksForSlot(
+  s: CalendarSlot,
+  completions: Completion[],
+  userId: string,
+  override?: DayOverrideMode | null,
+) {
+  const ids = new Set(tasksForSlot(s, override).map((t) => t.id))
+  return completions.filter(
+    (c) => c.user_id === userId && c.week_number === s.week.weekNumber && c.day_id === s.day.id && ids.has(c.task_id),
+  )
+}
+
+/** getDueSlot for one person, from their ticks and day overrides. */
+export function findDueSlot(
+  slots: CalendarSlot[],
+  today: string,
+  completions: Completion[],
+  userId: string,
+  overrides: Record<string, DayOverrideMode | undefined>,
+): CalendarSlot {
+  const overrideOf = (s: CalendarSlot) => overrides[dayKey(s.week.weekNumber, s.day.id)]
+  const ticks = (s: CalendarSlot) => ticksForSlot(s, completions, userId, overrideOf(s))
+  return getDueSlot(
+    slots,
+    today,
+    (s) => overrideOf(s) === 'bad_day' || ticks(s).length >= tasksForSlot(s, overrideOf(s)).length,
+    (s) => ticks(s).some((c) => toLocalDateStr(new Date(c.completed_at)) === today),
+  )
 }
